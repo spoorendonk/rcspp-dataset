@@ -110,7 +110,7 @@ IDs start at 1. The distance d(i, j) is the Euclidean one rounded to the nearest
 
 Demands are integers and profits have three decimals, so every cost is a multiple of 0.001: multiplied by 1000, an instance is all integers.
 
-Jepsen et al. (2014) also imposed a lower bound on the load, max{min_i d_i, sum_i d_i - (K - 1) Q}, with K the file's `VEHICLES` and Q its `CAPACITY`. The optima listed here are without that bound. With rounded distances they equal the optima published there on 15 of the 31 instances and are within 0.001 of them on three more. On the other 13, of which 11 are `b` files, they are below the published ones, as leaving out the bound allows.
+Jepsen et al. (2014) also imposed a lower bound on the load, max{min_i d_i, sum_i d_i - (K - 1) Q}, with K the file's `VEHICLES` and Q its `CAPACITY`. This dataset does not: an instance here is the problem as defined above, without that bound, and the optima listed are for it. They equal the optima published there on 15 of the 31 instances and are within 0.001 of them on three more. On the other 13, of which 11 are `b` files, they are below the published ones, as leaving out the bound allows.
 
 ## Reference optima
 
