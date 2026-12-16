@@ -95,7 +95,7 @@ Node 1 is the depot. The cost of a path is the sum of d(i, j) over its arcs plus
 
 The 31 instances that Roberto Roberti generated for Jepsen, Petersen, Spoorendonk and Pisinger (2014), where they are Set 3: pricing problems from the column generation algorithm of Baldacci, Mingozzi and Roberti (2011) on CVRP instances of the E, F, M and P series, with one capacity. The `a` files (17) were taken in the middle of the column generation and the `b` files (14) near its end.
 
-The instances come from that study. The files are copied unchanged from the [cptp](https://github.com/spoorendonk/cptp) repository.
+The files are copied unchanged from the [cptp](https://github.com/spoorendonk/cptp) repository.
 
 ### Format (`.vrp`)
 
