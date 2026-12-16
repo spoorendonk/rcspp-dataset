@@ -1,0 +1,5 @@
+# Instance files and tables are kept byte for byte: no line-ending conversion.
+*.graph -text
+*.sppcc -text
+*.vrp -text
+*.csv -text
