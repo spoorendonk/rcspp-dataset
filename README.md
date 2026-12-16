@@ -1,6 +1,6 @@
 # rcspp-dataset
 
-Instances of the resource constrained shortest path problem (RCSPP), with reference optima. All of them are pricing problems from column generation for vehicle routing: find a cheapest path from the depot back to the depot within the resource limits, where arc costs are reduced costs and can be negative. Plain text, one instance per file.
+Instances of the resource constrained shortest path problem (RCSPP), with reference optima. The sets so far are pricing problems from column generation for vehicle routing: find a cheapest path from the depot back to the depot within the resource limits, where arc costs are reduced costs and can be negative. Plain text, one instance per file.
 
 | Set | Instances | Format | Resources | Origin |
 |---|---:|---|---|---|
@@ -16,7 +16,7 @@ rcspp/
   ng16/    56 .graph files, optimal-ng16.csv
   ng24/    56 .graph files, optimal-ng24.csv
 spprclib/  45 .sppcc files, optimal.csv, optimal-ng{8,16,24}.csv
-roberti/   31 .vrp files, optimal.csv, LICENSE
+roberti/   31 .vrp files, optimal.csv
 ```
 
 ## Getting the files
@@ -27,7 +27,7 @@ Download a tag or a commit, not `main`, so that a run can be repeated:
 curl -sfL https://github.com/spoorendonk/rcspp-dataset/archive/<tag-or-commit>.tar.gz | tar xz
 ```
 
-`v1.0.0` is the first version: the rcspp set alone, packed as `rcspp.zip`. The zip is still at the top level for scripts that download it. It holds the same 168 files as `rcspp/` and will be removed.
+`rcspp.zip` at the top level is the old packaging of the rcspp set, kept for scripts that still download it. It holds the same 168 files as `rcspp/` and will be removed before the first release.
 
 ## rcspp
 
@@ -95,7 +95,7 @@ Node 1 is the depot. The cost of a path is the sum of d(i, j) over its arcs plus
 
 The 31 instances that Roberto Roberti generated for Jepsen, Petersen, Spoorendonk and Pisinger (2014), where they are Set 3: pricing problems from the column generation algorithm of Baldacci, Mingozzi and Roberti (2011) on CVRP instances of the E, F, M and P series, with one capacity. The `a` files (17) were taken in the middle of the column generation and the `b` files (14) near its end.
 
-The files are byte for byte those of [dparo/master-thesis](https://github.com/dparo/master-thesis) (`data/ESPPRC - Test Instances/vrps/`, at 5d89745), the repository of Davide Paro's master's thesis, by way of the cptp repository. That repository is under the MIT licence; its notice is in `roberti/LICENSE`.
+The instances come from that study. The files are copied unchanged from the [cptp](https://github.com/spoorendonk/cptp) repository.
 
 ### Format (`.vrp`)
 
@@ -107,6 +107,8 @@ TSPLIB's CVRP format, with the keywords `NAME`, `COMMENT`, `TYPE : CVRP`, `DIMEN
 - `PROFIT_SECTION`: lines `id profit`, the dual value of the node.
 
 IDs start at 1. The distance d(i, j) is the Euclidean one rounded to the nearest integer, as TSPLIB defines `EUC_2D`. The cost of a path is the sum of d(i, j) over its arcs minus the sum of the profits of the nodes on it, the depot counted once. Its load is at most `CAPACITY`.
+
+Demands are integers and profits have three decimals, so every cost is a multiple of 0.001: multiplied by 1000, an instance is all integers.
 
 Jepsen et al. (2014) also imposed a lower bound on the load, max{min_i d_i, sum_i d_i - (K - 1) Q}, with K the file's `VEHICLES` and Q its `CAPACITY`. The optima listed here are without that bound, so on some `b` files they are below the ones published there.
 
@@ -145,7 +147,7 @@ Cite the dataset, and the work an instance set comes from.
 ```tex
 @misc{spoorendonk2025rcspp,
   author       = {Spoorendonk, Simon},
-  title        = {Resource Constrained Shortest Path Problem Instances from Vehicle Routing Pricing Problems},
+  title        = {Resource Constrained Shortest Path Problem Instances},
   year         = {2025},
   howpublished = {\url{https://github.com/spoorendonk/rcspp-dataset}}
 }
@@ -158,4 +160,4 @@ Cite the dataset, and the work an instance set comes from.
 
 ## Licence
 
-MIT, see `LICENSE`. The roberti files carry the MIT notice of the repository they were taken from, in `roberti/LICENSE`.
+MIT, see `LICENSE`.
