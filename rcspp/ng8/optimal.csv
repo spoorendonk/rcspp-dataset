@@ -1,0 +1,65 @@
+# Elementary optimum of each file at its own duals (those of its ng 8 column
+# generation), to three decimals; 0.000 where no path costs less than 0. From
+# PathWyse 1.1.0 (release tag, commit 15a7468) with its DSSR over the file's
+# ng sets, run by bucket-graph-spprc (github.com/spoorendonk/bucket-graph-spprc
+# at dd4a1c7, benchmarks/run_pathwyse.sh --elementary; rows in
+# benchmarks/pathwyse-1.1.0/pathwyse-elementary.csv): a value is listed when
+# PathWyse finished within 600 s. An instance without such a value has no
+# row; here none: every file finished.
+instance,optimal
+C101,0.000
+C102,0.000
+C103,0.000
+C104,0.000
+C105,0.000
+C106,0.000
+C107,0.000
+C108,0.000
+C109,0.000
+C201,0.000
+C202,0.000
+C203,0.000
+C204,0.000
+C205,0.000
+C206,0.000
+C207,0.000
+C208,0.000
+R101,0.000
+R102,0.000
+R103,0.000
+R104,0.000
+R105,0.000
+R106,0.000
+R107,0.000
+R108,0.000
+R109,0.000
+R110,0.000
+R111,0.000
+R112,0.000
+R201,0.000
+R202,0.000
+R203,0.000
+R204,0.000
+R205,0.000
+R206,0.000
+R207,0.000
+R208,0.000
+R209,0.000
+R210,0.000
+R211,0.000
+RC101,0.000
+RC102,0.000
+RC103,0.000
+RC104,0.000
+RC105,0.000
+RC106,0.000
+RC107,0.000
+RC108,0.000
+RC201,0.000
+RC202,0.000
+RC203,0.000
+RC204,0.000
+RC205,0.000
+RC206,0.000
+RC207,0.000
+RC208,0.000

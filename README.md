@@ -12,9 +12,9 @@ Instances of the resource constrained shortest path problem (RCSPP), with refere
 
 ```
 rcspp/
-  ng8/     56 .graph files, optimal-ng8.csv
-  ng16/    56 .graph files, optimal-ng16.csv
-  ng24/    56 .graph files, optimal-ng24.csv
+  ng8/     56 .graph files, optimal.csv, optimal-ng8.csv
+  ng16/    56 .graph files, optimal.csv, optimal-ng16.csv
+  ng24/    56 .graph files, optimal.csv, optimal-ng24.csv
 spprclib/  45 .sppcc files, optimal.csv, optimal-ng{8,16,24}.csv
 roberti/   31 .vrp files, optimal.csv
 ```
@@ -116,7 +116,7 @@ Jepsen et al. (2014) also imposed a lower bound on the load, max{min_i d_i, sum_
 
 Each folder has tables with the columns `instance,optimal`. Lines that start with `#` are comments and say where the values come from.
 
-- **`optimal.csv`**: the elementary optimum, the least cost of a path that visits no vertex twice.
+- **`optimal.csv`**: the elementary optimum, the least cost of a path that visits no vertex twice. For rcspp, as in its ng tables, a value is 0.000 where no such path costs less than 0, and each of `ng8`, `ng16` and `ng24` has its own table, as its files have their own duals.
 - **`optimal-ng<k>.csv`**: the optimum of the ng-route relaxation with ng sets of size k, to three decimals. It is the least cost of a path that costs less than 0, and 0.000 where there is none.
 
 The rcspp files give their ng sets. For spprclib the ng set of a customer v is v and the k - 1 other customers j with the cheapest arc (v, j), ties to the lower ID; the depot is in no set. These are the sets that `bgspprc-solve --ng k` of [bucket-graph-spprc](https://github.com/spoorendonk/bucket-graph-spprc) builds.
@@ -127,18 +127,18 @@ A value is listed only when it is proven or confirmed: the elementary ones are p
 |---|---:|---:|---:|---:|
 | spprclib (45) | 45 | 44 | 41 | 41 |
 | roberti (31) | 31 | | | |
-| rcspp/ng8 (56) | | 56 | | |
-| rcspp/ng16 (56) | | | 56 | |
-| rcspp/ng24 (56) | | | | 51 |
+| rcspp/ng8 (56) | 56 | 56 | | |
+| rcspp/ng16 (56) | 56 | | 56 | |
+| rcspp/ng24 (56) | 54 | | | 51 |
 
 What is missing:
 
-- **rcspp, elementary**: not computed yet.
+- **rcspp, elementary**: R204 and R208 at ng 24 are unsolved.
 - **rcspp, ng 24**: R208 is unsolved, and RC208 has a value from one search only. C204, R204 and RC204 were captured before the column generation had converged: each has a path of negative cost, and its optimum is not confirmed.
 - **roberti, ng**: the values at hand were computed with distances that are not rounded, which is another problem, so they are not listed.
 - **spprclib, ng**: G-n262-k25-316 is unsolved at every size, and a few more at 16 and 24.
 
-Sources: the spprclib elementary optima are from Jepsen, Petersen and Spoorendonk (2008), Table 1. The roberti ones were computed with [cptp](https://github.com/spoorendonk/cptp) and [PathWyse](https://github.com/idea-idsia/pathwyse). The ng optima were computed with bucket-graph-spprc, and those of spprclib at ng 8 and 24 agree with PathWyse 1.1.0.
+Sources: the spprclib elementary optima are from Jepsen, Petersen and Spoorendonk (2008), Table 1. The roberti ones were computed with [cptp](https://github.com/spoorendonk/cptp) and [PathWyse](https://github.com/idea-idsia/pathwyse), and the rcspp ones with PathWyse 1.1.0, run by bucket-graph-spprc. The ng optima were computed with bucket-graph-spprc, and those of spprclib at ng 8 and 24 agree with PathWyse 1.1.0.
 
 ## Citing
 
