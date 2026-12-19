@@ -1,0 +1,43 @@
+# ng-route optimum of each file at its own duals, with the ng sets of
+# bgspprc-solve --ng 8, to three decimals; 0.000 where no ng-route costs less
+# than 0. Distances are rounded as the .vrp reader of bucket-graph-spprc does
+# since its #303. Each value is the agreement of two bucket-graph-spprc
+# searches (github.com/spoorendonk/bucket-graph-spprc at 371156d,
+# para_bidir_vec and bidir_vec, 120 s each,
+# benchmarks/instances/roberti/optimal-ng8.csv). PathWyse 1.1.0 (release tag,
+# commit 15a7468; PWBucket, --parallel 1, over the same ng sets, run by
+# benchmarks/run_pathwyse.sh at 3ea578b, cost scale 1e6, up to 1800 s) agrees
+# to three decimals with 31 of the 31 rows; PathWyse confirms every row. An
+# instance without a value from both bgspprc searches has no row; here none.
+instance,optimal
+E-n101-k14_a,-6.667
+E-n101-k14_b,-2.822
+E-n101-k8_a,-23.977
+E-n101-k8_b,-18.738
+E-n76-k10_a,-3.810
+E-n76-k10_b,-8.138
+E-n76-k14_a,-3.788
+E-n76-k14_b,-3.514
+E-n76-k7_a,-11.099
+E-n76-k7_b,-5.792
+E-n76-k8_a,-7.349
+E-n76-k8_b,-19.209
+F-n135-k7_a,-13.856
+F-n45-k4_a,-13.714
+F-n72-k4_a,-0.001
+M-n121-k7_a,-53.993
+M-n121-k7_b,-27.200
+M-n151-k12_a,-7.552
+M-n151-k12_b,-3.509
+M-n200-k16_a,-4.995
+M-n200-k16_b,-2.023
+M-n200-k17_a,-5.762
+M-n200-k17_b,-2.177
+P-n101-k4_a,-7.870
+P-n101-k4_b,-13.170
+P-n70-k10_a,-2.884
+P-n70-k10_b,-2.477
+P-n76-k4_a,-3.248
+P-n76-k4_b,-13.164
+P-n76-k5_a,-4.397
+P-n76-k5_b,-13.640

@@ -2,8 +2,11 @@
 # built: README, "Reference optima"), to three decimals; 0.000 where no path
 # costs less than 0. From bucket-graph-spprc (github.com/spoorendonk/bucket-graph-spprc
 # at 5201a76, benchmarks/): a value is listed when two different searches agree
-# on it, two of its own or its own and PathWyse 1.1.0. An instance without such
-# a value has no row.
+# on it, two of its own or its own and PathWyse 1.1.0. M-n121-k7-260 and
+# M-n200-k17-12 are from PathWyse alone (up to 1800 s, bucket-graph-spprc#308)
+# and equal the elementary optimum in optimal.csv, which no ng optimum is above.
+# An instance without a value settled in one of these ways has no row; here 2
+# (G-n262-k25-316, P-n101-k4-174).
 instance,optimal
 A-n54-k7-149,-12492.000
 A-n60-k9-57,-4946.000
@@ -30,8 +33,10 @@ E-n76-k14-102,-1.000
 E-n76-k15-40,-1.000
 E-n76-k7-44,-22214.000
 M-n101-k10-97,-32628.000
+M-n121-k7-260,-160097.000
 M-n151-k12-15,-82773.000
 M-n200-k16-143,-392200.000
+M-n200-k17-12,-121210.000
 P-n50-k10-24,-2965.000
 P-n50-k7-92,-2.000
 P-n50-k8-19,-110678.000

@@ -2,10 +2,10 @@
 # generation), to three decimals; 0.000 where no path costs less than 0. From
 # PathWyse 1.1.0 (release tag, commit 15a7468) with its DSSR over the file's
 # ng sets, run by bucket-graph-spprc (github.com/spoorendonk/bucket-graph-spprc
-# at dd4a1c7, benchmarks/run_pathwyse.sh --elementary; rows in
+# at 80db4ad, benchmarks/run_pathwyse.sh --elementary; rows in
 # benchmarks/pathwyse-1.1.0/pathwyse-elementary.csv): a value is listed when
-# PathWyse finished within 600 s. An instance without such a value has no
-# row; here 2 (R204, R208).
+# PathWyse finished, within 600 s, or within 5400 s for R204 and R208. Every
+# instance has a value.
 instance,optimal
 C101,0.000
 C102,0.000
@@ -39,9 +39,11 @@ R112,0.000
 R201,0.000
 R202,0.000
 R203,0.000
+R204,-31.568
 R205,0.000
 R206,0.000
 R207,0.000
+R208,-47.029
 R209,0.000
 R210,0.000
 R211,0.000
