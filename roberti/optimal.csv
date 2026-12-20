@@ -1,8 +1,14 @@
 # Elementary optimum: the least cost of an elementary depot-to-depot path within
 # the capacity, to three decimals, with distances rounded to the nearest integer
 # (EUC_2D) and without the lower bound on the load (README, "roberti").
-# Computed with cptp (branch-and-cut, up to 5 min) and PathWyse (up to 60 s);
-# only proven optima are listed. From github.com/spoorendonk/cptp at 5dcac44.
+# Only proven optima are listed. 28 are proven by PathWyse 1.1.0 (release tag,
+# commit 15a7468; PWBucket, --parallel 1, --elementary: DSSR from the ng sets
+# of bgspprc-solve --ng 16, run by bucket-graph-spprc's
+# benchmarks/run_pathwyse.sh, up to 600 s; bucket-graph-spprc#313). The other
+# 3 (F-n135-k7_a, M-n121-k7_a, M-n121-k7_b) are proven by bgspprc-solve
+# --dynamic-ng --ng 16, which grows the ng sets until the best path is
+# elementary (github.com/spoorendonk/bucket-graph-spprc at 762b151, up to
+# 600 s; bucket-graph-spprc#315).
 instance,optimal
 E-n101-k14_a,-6.667
 E-n101-k14_b,-0.002
