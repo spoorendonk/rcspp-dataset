@@ -1,15 +1,15 @@
 # ng-route optimum of each file at its own duals, with the ng sets of
 # bgspprc-solve --ng 24, to three decimals; 0.000 where no ng-route costs less
 # than 0. Distances are rounded as the .vrp reader of bucket-graph-spprc does
-# since its #303. A value is the agreement of two bucket-graph-spprc
+# since its #303. 28 values are the agreement of two bucket-graph-spprc
 # searches (github.com/spoorendonk/bucket-graph-spprc at 371156d,
 # para_bidir_vec and bidir_vec, 120 s each,
 # benchmarks/instances/roberti/optimal-ng24.csv). PathWyse 1.1.0 (release tag,
 # commit 15a7468; PWBucket, --parallel 1, over the same ng sets, run by
 # benchmarks/run_pathwyse.sh at 3ea578b, cost scale 1e6, up to 1800 s) agrees
-# to three decimals with every one of these 28 rows. F-n135-k7_a and
-# M-n121-k7_a have no value from both bgspprc searches, nor from PathWyse:
-# they are listed at their elementary optimum in optimal.csv, which their
+# to three decimals with all 28. The other 2, F-n135-k7_a and M-n121-k7_a,
+# have no value from both bgspprc searches, nor from PathWyse: they are
+# listed at their elementary optimum in optimal.csv, which their
 # ng 16 value in optimal-ng16.csv already equals; the ng 24 optimum lies
 # between the two. An instance with neither has no row; here 1 (M-n121-k7_b).
 instance,optimal
