@@ -47,8 +47,8 @@ LEVEL_RE = re.compile(r"^(elementary|ng([1-9][0-9]*))$")
 COST_RE = re.compile(r"^-?[0-9]+\.[0-9]{3}$")
 HEADER_KEYS = ("instance", "set", "level", "source")
 
-# The listed values that have no .sol file, by set and level: README, "Optimal
-# paths". A path added for one of them is taken off both lists.
+# The listed values that have no .sol file, by set and level: docs/paths.md
+# lists them too. A path added for one of them is taken off both lists.
 WITHOUT_PATH = {("spprclib", "elementary"): {"G-n262-k25-316"}}
 
 
@@ -262,7 +262,7 @@ class SppccInstance(Instance):
         return self.cap
 
     def ng_sets(self, k):
-        # README, "Reference optima": v and the k - 1 other customers j with
+        # docs/optima.md: v and the k - 1 other customers j with
         # the cheapest d(v, j) + w(j), ties to the lower id; the depot is in no
         # set.
         sets = {}
@@ -321,7 +321,7 @@ class VrpInstance(Instance):
         return self.cap
 
     def ng_sets(self, k):
-        # README, "Reference optima": v and the k - 1 other customers j with
+        # docs/optima.md: v and the k - 1 other customers j with
         # the cheapest d(v, j) - profit(j), ties to the lower id; the depot is
         # in no set. Ranked in thousandths, as profits have three decimals, so
         # that floating-point error breaks no tie.

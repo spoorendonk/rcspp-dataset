@@ -1,14 +1,15 @@
 """Sphinx configuration for the rcspp-dataset documentation site.
 
-Build it from the repository root (README, "Development"):
+Build it from the repository root (see dev/development.md):
 
     uv run --only-group docs sphinx-build -W -b html docs build/docs/html
 
-The pages include the README's sections; the tables page is generated here, at
+The landing page includes the README; the tables page is generated here, at
 every build, from the sets' optimal*.csv files and solutions/ folders, so that
 the site cannot disagree with them.
 """
 
+import html
 import re
 import subprocess
 from pathlib import Path
@@ -28,10 +29,14 @@ SETS = [
 
 
 def _describe() -> str:
-    """The tag or commit the site is built from, shown in the sidebar's title."""
+    """The version the site is built from, shown in the sidebar's title.
+
+    On a tag, the tag (v0.1.0); off a tag, the last tag, a plus and the short
+    commit: v0.1.0+ (abc1234); with no tag in reach, the commit: (abc1234).
+    """
     try:
-        return subprocess.run(
-            ["git", "describe", "--tags", "--always"],
+        described = subprocess.run(
+            ["git", "describe", "--tags", "--match", "v[0-9]*", "--always"],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -39,6 +44,9 @@ def _describe() -> str:
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return ""
+    if after := re.fullmatch(r"(.+)-\d+-g([0-9a-f]+)", described):
+        return f"{after[1]}+ ({after[2]})"
+    return f"({described})" if re.fullmatch(r"[0-9a-f]+", described) else described
 
 
 project = "rcspp-dataset"
@@ -47,11 +55,8 @@ copyright = "2025–2026, Simon Spoorendonk"
 release = _describe()
 version = release
 
-extensions = ["myst_parser"]
+extensions = ["myst_parser", "sphinxext.opengraph"]
 myst_heading_anchors = 3
-# The pages that include a README section from its `## ...` heading start at
-# H2, as the README does under its title; that heading is the page's title.
-suppress_warnings = ["myst.header"]
 # Curly quotes and ellipses, but no dashes: the tables' comments name command
 # options (--elementary, --ng 16) outside code.
 smartquotes_action = "qe"
@@ -62,6 +67,10 @@ html_baseurl = "https://spoorendonk.dk/rcspp-dataset/"
 html_last_updated_fmt = None
 html_show_sourcelink = False
 
+# The site's identity: an accent colour, and a logo and favicon cut from the
+# landing page's figure. figures/make_figure.py draws all three in these
+# colours, and figures/make_card.py paints the link card's panel in
+# ACCENT_LIGHT. Change them there too.
 ACCENT_LIGHT = "#0f766e"
 ACCENT_DARK = "#2dd4bf"
 GITHUB_MARK = (
@@ -115,6 +124,8 @@ html_theme_options = {
         "color-brand-primary": ACCENT_DARK,
         "color-brand-content": ACCENT_DARK,
     },
+    "light_logo": "logo-light.svg",
+    "dark_logo": "logo-dark.svg",
     # The same links in the footer: a phone shows the sidebar only once it is
     # opened.
     "footer_icons": [
@@ -122,6 +133,46 @@ html_theme_options = {
         {"name": "Related work", "url": RELATED_URL, "html": RELATED_ICON, "class": ""},
     ],
 }
+# Named one by one, so that _static gets nothing else of figures/.
+html_static_path = ["figures/logo-light.svg", "figures/logo-dark.svg"]
+html_favicon = "figures/favicon.svg"
+# No link from the figure to its SVG: the dark one is transparent, and hard to
+# read alone on a browser's white page.
+html_scaled_image_link = False
+
+# The dataset in a sentence: the landing page's description in link previews
+# and search results.
+SUMMARY = (
+    "Instances of the resource constrained shortest path problem (RCSPP) from "
+    "column generation for vehicle routing, with reference optima and optimal paths."
+)
+
+# Open Graph tags, so that a link to the site shows a card on LinkedIn and
+# elsewhere.
+ogp_site_url = html_baseurl
+ogp_site_name = "rcspp-dataset"
+# Its own social cards need matplotlib, which the docs group does not install.
+ogp_social_cards = {"enable": False}
+
+
+def _describe_landing_page(
+    app: Any, pagename: str, templatename: str, context: dict[str, Any], doctree: Any
+) -> None:
+    """Give the root page SUMMARY as its description, and the site's URL.
+
+    Runs before sphinxext-opengraph's handler, which reads the page's metadata
+    for og: overrides and adds no description meta tag where one exists. The
+    canonical link (`pageurl`) names the root too, as og:url does.
+    """
+    if pagename != app.config.root_doc:
+        return
+    context["pageurl"] = html_baseurl
+    context["meta"] = {
+        **(context.get("meta") or {}),
+        "og:description": SUMMARY,
+        "og:url": html_baseurl,
+    }
+    context["metatags"] += f'<meta name="description" content="{html.escape(SUMMARY)}" />\n'
 
 
 # --- The tables page ---------------------------------------------------------
@@ -279,62 +330,7 @@ def _always_read_tables(app: Any, env: Any, added: Any, changed: Any, removed: A
     return [TABLES_DOC]
 
 
-# --- README links across pages -----------------------------------------------
-
-# The page that includes the README from each of its docs:<name> markers on;
-# docs:end ends what the site includes.
-MARKER_PAGES = {
-    "start": "index",
-    "sets": "sets",
-    "optima": "optima",
-    "paths": "paths",
-    "citing": "index",
-    "end": None,
-}
-
-
-def _slug(title: str) -> str:
-    """MyST's default heading anchor (GitHub's): lower case, punctuation dropped."""
-    return re.sub(r"[^\w\- ]", "", title.strip().lower()).replace(" ", "-")
-
-
-def readme_anchor_pages() -> dict[str, str]:
-    """The page each README heading lands on, by its anchor."""
-    pages, page = {}, None
-    for line in (ROOT / "README.md").read_text().splitlines():
-        if marker := re.fullmatch(r"<!-- docs:(\w+) -->", line.strip()):
-            if marker[1] not in MARKER_PAGES:
-                raise RuntimeError(f"README.md: unknown marker {line.strip()}")
-            page = MARKER_PAGES[marker[1]]
-        elif (heading := re.match(r"#{2,6} (.+)", line)) and page:
-            pages[_slug(heading[1])] = page
-    return pages
-
-
-def _link_across_pages(
-    app: Any, relative_path: Path, parent_docname: str, content: list[str]
-) -> None:
-    """Point the README's `(#anchor)` links at the page that has the heading.
-
-    A heading on the including page keeps its local link; one on another page
-    gets `docs/<page>.md#anchor`, which the includes' `relative-docs` resolves.
-    A link to a heading the site leaves out fails the build.
-    """
-    if Path(relative_path).name != "README.md":
-        return
-    pages = readme_anchor_pages()
-
-    def target(match: re.Match[str]) -> str:
-        anchor = match[1]
-        if anchor not in pages:
-            raise RuntimeError(f"README.md links #{anchor}, a heading the site does not show")
-        page = pages[anchor]
-        return match[0] if page == parent_docname else f"](docs/{page}.md#{anchor})"
-
-    content[0] = re.sub(r"\]\(#([\w-]+)\)", target, content[0])
-
-
 def setup(app: Any) -> None:
-    app.connect("include-read", _link_across_pages)
+    app.connect("html-page-context", _describe_landing_page, priority=400)
     app.connect("source-read", _append_tables)
     app.connect("env-get-outdated", _always_read_tables)
