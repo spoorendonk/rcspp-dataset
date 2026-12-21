@@ -69,9 +69,10 @@ html_last_updated_fmt = None
 html_show_sourcelink = False
 
 # The site's identity: an accent colour, and a logo and favicon cut from the
-# landing page's figure. figures/make_figure.py draws all three in these
-# colours, and figures/make_card.py paints the link card's panel in
-# ACCENT_LIGHT. Change them there too.
+# landing page's figure. figures/make_figure.py draws the figure and the logo in
+# these colours and the favicon in a teal between them (its FAVICON_ACCENT), and
+# figures/make_card.py paints the link card's panel in ACCENT_LIGHT, the colour
+# of the README's Docs badge too. Change all of them together.
 ACCENT_LIGHT = "#0f766e"
 ACCENT_DARK = "#2dd4bf"
 GITHUB_MARK = (

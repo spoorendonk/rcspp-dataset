@@ -1,7 +1,7 @@
 # Elementary optimum: the cost of the cheapest elementary depot-to-depot path
 # within the capacity that visits at least one customer, whatever its sign, to
 # three decimals, with distances rounded to the nearest integer
-# (EUC_2D) and without the lower bound on the load (README, "roberti").
+# (EUC_2D) and without the lower bound on the load (docs/sets.md, "roberti").
 # Only proven optima are listed. 28 are proven by PathWyse 1.1.0 (release tag,
 # commit 15a7468; PWBucket, --parallel 1, --elementary: DSSR from the ng sets
 # of bgspprc-solve --ng 16, run by bucket-graph-spprc's

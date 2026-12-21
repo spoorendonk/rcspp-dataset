@@ -42,12 +42,7 @@ A value is the cost of the cheapest path that visits at least one customer, what
 - **`optimal-ng<k>.csv`**: the optimum of the ng-route relaxation with ng sets of size k.
 - **`solutions/<instance>.<level>.sol`**: a path that reaches the value, to debug a solver against.
 
-Check the stored paths, or your own solver's, with the Python standard library only:
-
-```bash
-python3 -I tools/check_solution.py --all                   # every path in the repository
-python3 -I tools/check_solution.py --all --from my-paths   # your solver's, laid out alike
-```
+`tools/check_solution.py` checks the stored paths, or [your own solver's](docs/paths.md#checking-your-own-solvers-paths), with the Python standard library only.
 
 More: [reference optima](docs/optima.md) (definitions, sources, missing values), [optimal paths](docs/paths.md) (the `.sol` format and the checker), [tables](https://spoorendonk.dk/rcspp-dataset/tables.html) (every value).
 

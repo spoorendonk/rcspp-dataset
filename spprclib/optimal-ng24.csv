@@ -1,5 +1,5 @@
 # Optimum of the ng-route relaxation with ng sets of size 24 (how the sets are
-# built: README, "Reference optima"): the cost of the cheapest ng-feasible path
+# built: docs/optima.md): the cost of the cheapest ng-feasible path
 # that visits at least one customer, whatever its sign, to three decimals. From
 # bucket-graph-spprc (github.com/spoorendonk/bucket-graph-spprc
 # at 5201a76, benchmarks/): a value is listed when two different searches agree
