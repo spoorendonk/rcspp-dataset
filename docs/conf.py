@@ -186,7 +186,10 @@ def _check_solutions(name: str, solutions: Path, levels: list[tuple[str, str, di
     }
     if not solutions.exists():
         return
-    unshown = sorted(p.name for p in solutions.iterdir() if p.name not in shown)
+    # Dotfiles (.DS_Store, editor swap files) are a local tree's, never committed.
+    unshown = sorted(
+        p.name for p in solutions.iterdir() if not p.name.startswith(".") and p.name not in shown
+    )
     if unshown:
         raise RuntimeError(f"{name}/solutions: files beside no listed nonzero value: {unshown}")
 
@@ -199,8 +202,24 @@ def _is_zero(value: str) -> bool:
     return float(value) == 0.0
 
 
+def _check_solution_places() -> None:
+    """Fail on a .sol file anywhere but in a listed set's solutions/ folder.
+
+    Compared on the names on disk, so a `Solutions/` folder fails on a
+    case-insensitive file system too, where it would pass for `solutions/`.
+    """
+    sets = {name for name, _ in SETS}
+    for path in ROOT.glob("**/*.sol"):
+        rel = path.relative_to(ROOT)
+        if rel.parts[0] in ("build", "docs") or any(p.startswith(".") for p in rel.parts):
+            continue
+        if rel.parent.name != "solutions" or rel.parent.parent.as_posix() not in sets:
+            raise RuntimeError(f"{rel}: a .sol file outside every <set>/solutions/ folder")
+
+
 def tables_markdown() -> str:
     """The generated part of the tables page, in MyST Markdown."""
+    _check_solution_places()
     found = {p.parent.relative_to(ROOT).as_posix() for p in ROOT.glob("*/**/optimal*.csv")}
     found = {f for f in found if not f.startswith(("docs/", "build/", ".venv/"))}
     listed = {name for name, _ in SETS}
