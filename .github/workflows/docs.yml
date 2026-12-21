@@ -1,10 +1,10 @@
 # Builds the Sphinx site (docs/) and deploys it to GitHub Pages, served at
 # https://spoorendonk.dk/rcspp-dataset/. It runs by hand, on a release tag, or
 # on a push to main that changes what the site is built from, so the site shows
-# the head of main. It only builds and deploys the site, never runs tests, and
-# never runs on another branch or a pull request: the local checks are the CI
-# (shared rule 18's Pages exception). The `github-pages` environment admits
-# `main` and the release tags.
+# the head of main, or the tag last pushed if that came after. It only builds
+# and deploys the site, never runs tests, and never runs on another branch or a
+# pull request: the local checks are the CI (shared rule 18's Pages exception).
+# The `github-pages` environment admits `main` and the release tags.
 name: docs
 
 on:
@@ -36,8 +36,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # The full history, tags included: docs/conf.py names the version from
-      # `git describe`.
+      # The full history, tags included: docs/conf.py names the version in the
+      # sidebar's title from `git describe`.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0

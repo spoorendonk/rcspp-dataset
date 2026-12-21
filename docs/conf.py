@@ -28,7 +28,7 @@ SETS = [
 
 
 def _describe() -> str:
-    """The tag or commit the site is built from, for the page footers."""
+    """The tag or commit the site is built from, shown in the sidebar's title."""
     try:
         return subprocess.run(
             ["git", "describe", "--tags", "--always"],
@@ -57,7 +57,7 @@ suppress_warnings = ["myst.header"]
 smartquotes_action = "qe"
 
 html_theme = "furo"
-html_title = "rcspp-dataset"
+html_title = f"rcspp-dataset {release}".strip()
 html_baseurl = "https://spoorendonk.dk/rcspp-dataset/"
 html_last_updated_fmt = None
 html_show_sourcelink = False
@@ -160,13 +160,35 @@ def _read_table(path: Path) -> tuple[str, dict[str, str]]:
 
 
 def _levels(set_dir: Path) -> list[tuple[str, Path]]:
-    """The set's levels and their tables: elementary first, then ng<k> by k."""
-    ng = [
-        (match[1], path)
-        for path in set_dir.glob("optimal-ng*.csv")
-        if (match := re.fullmatch(r"optimal-(ng[1-9][0-9]*)\.csv", path.name))
-    ]
+    """The set's levels and their tables: elementary first, then ng<k> by k.
+
+    A table of another name (optimal-ng08.csv, optimal-ng.csv) fails the build.
+    """
+    ng = []
+    for path in set_dir.glob("optimal*.csv"):
+        if match := re.fullmatch(r"optimal-(ng[1-9][0-9]*)\.csv", path.name):
+            ng.append((match[1], path))
+        elif path.name != "optimal.csv":
+            raise RuntimeError(f"{path}: not optimal.csv or optimal-ng<k>.csv")
+    if not (set_dir / "optimal.csv").is_file():
+        raise RuntimeError(f"{set_dir}: no optimal.csv")
     return [("elementary", set_dir / "optimal.csv"), *sorted(ng, key=lambda lv: _natural(lv[0]))]
+
+
+def _check_solutions(name: str, solutions: Path, levels: list[tuple[str, str, dict[str, str]]]) -> None:
+    """Fail on a .sol file the page would not show, as beside no listed value.
+
+    So a path cannot go unseen: a file under a name the page does not look
+    for, or at a level or instance it does not list, stops the build.
+    """
+    shown = {
+        f"{inst}.{lv}.sol" for lv, _, values in levels for inst, v in values.items() if not _is_zero(v)
+    }
+    if not solutions.exists():
+        return
+    unshown = sorted(p.name for p in solutions.iterdir() if p.name not in shown)
+    if unshown:
+        raise RuntimeError(f"{name}/solutions: files beside no listed nonzero value: {unshown}")
 
 
 def _level_title(level: str) -> str:
@@ -179,7 +201,7 @@ def _is_zero(value: str) -> bool:
 
 def tables_markdown() -> str:
     """The generated part of the tables page, in MyST Markdown."""
-    found = {p.parent.relative_to(ROOT).as_posix() for p in ROOT.glob("*/**/optimal.csv")}
+    found = {p.parent.relative_to(ROOT).as_posix() for p in ROOT.glob("*/**/optimal*.csv")}
     found = {f for f in found if not f.startswith(("docs/", "build/", ".venv/"))}
     listed = {name for name, _ in SETS}
     if found != listed:
@@ -193,6 +215,7 @@ def tables_markdown() -> str:
         instances = sorted((p.stem for p in set_dir.glob(f"*{ext}")), key=_natural)
         levels = [(lv, *_read_table(path)) for lv, path in _levels(set_dir)]
         solutions = set_dir / "solutions"
+        _check_solutions(name, solutions, levels)
 
         head = "| Instance |" + "".join(f" {_level_title(lv)} | path |" for lv, _, _ in levels)
         rows = [head, "|---|" + "---:|---|" * len(levels)]

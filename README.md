@@ -211,7 +211,7 @@ Write your solver's optimal paths as `.sol` files under a folder of your own, la
 python3 -I tools/check_solution.py --all --from my-paths
 ```
 
-`my-paths/spprclib/solutions/B-n45-k6-54.ng8.sol` is then checked as `spprclib/solutions/B-n45-k6-54.ng8.sol` would be. A file passes when its path is feasible at its level and costs the table's value, so a failure is one of three things: the path breaks a rule (the message says which), its cost is not what the file says, or it is feasible but its cost is not the reference value. A path costlier than the value is not optimal; one cheaper than it, at a level whose value is listed, contradicts the table, so please open an issue with the file. A level whose value is 0.000, or that has no value, has no path to compare with, and a file for it fails.
+`my-paths/spprclib/solutions/B-n45-k6-54.ng8.sol` is then checked as `spprclib/solutions/B-n45-k6-54.ng8.sol` would be. A file passes when it reads as the format says, its path is feasible at its level and it costs the table's value. Otherwise the message says what failed: the file cannot be read, the path breaks a rule, its cost is not what the file says, or it is feasible but its cost is not the reference value. A path costlier than the value is not optimal; one cheaper than it, at a level whose value is listed, contradicts the table, so please open an issue with the file. A level whose value is 0.000, or that has no value, has no path to compare with, and a file for it fails too.
 
 <!-- docs:citing -->
 ## Citing
