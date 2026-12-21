@@ -273,9 +273,10 @@ class SolutionFiles(unittest.TestCase):
 
     def test_not_the_table_value(self):
         # A feasible path, rightly costed, that is not the optimum.
-        cost, errors = self.check("roberti", "F-n45-k4_a", "elementary", "0.000", "1 2 1")
+        cost, errors = self.check("roberti", "F-n45-k4_a", "elementary", "-8.715", "1 2 1")
+        self.assertAlmostEqual(cost, -8.715)
+        self.assertEqual(len(errors), 1, errors)
         self.assertTrue(has(errors, "the table says"), errors)
-        self.assertIsNotNone(cost)
 
     def test_header_must_match_place(self):
         _, errors = self.check("roberti", "F-n45-k4_a", "elementary", "-13.714", "1 10 1", set="spprclib")
@@ -293,7 +294,7 @@ class SolutionFiles(unittest.TestCase):
     def test_zero_value(self):
         # rcspp/ng8 C101 has 0.000: no path is kept for it.
         _, errors = self.check("rcspp/ng8", "C101", "elementary", "0.000", "0 101")
-        self.assertTrue(has(errors, "0.000"), errors)
+        self.assertTrue(has(errors, "no file is kept"), errors)
 
     def test_rcspp_path(self):
         # C204 at ng 24: an elementary path of PathWyse 1.1.0.
@@ -310,6 +311,43 @@ class SolutionFiles(unittest.TestCase):
         self.assertAlmostEqual(cost, -135225)
         _, errors = self.check("spprclib", "B-n45-k6-54", "elementary", "-135225.000", path)
         self.assertTrue(has(errors, "not elementary"), errors)
+
+
+# The listed values, 0.000 aside, that have no .sol file: README, "Optimal
+# paths". A path added for one of them is taken off both lists.
+WITHOUT_PATH = {
+    ("roberti", "ng8"): {
+        "E-n76-k7_a",
+        "E-n76-k14_b",
+        "E-n101-k14_b",
+        "F-n72-k4_a",
+        "M-n121-k7_a",
+        "M-n121-k7_b",
+        "M-n151-k12_a",
+        "M-n200-k16_a",
+        "P-n76-k4_a",
+        "P-n76-k5_a",
+        "P-n101-k4_a",
+    },
+    ("spprclib", "elementary"): {"G-n262-k25-316"},
+}
+
+
+class Coverage(unittest.TestCase):
+    def test_values_without_path(self):
+        tables = sorted(ROOT.glob("**/optimal*.csv"))
+        self.assertTrue(tables)
+        found = {}
+        for table in tables:
+            level = "elementary" if table.stem == "optimal" else table.stem[len("optimal-") :]
+            missing = {
+                stem
+                for stem, value in cs.read_table(table).items()
+                if value != 0.0 and not (table.parent / "solutions" / f"{stem}.{level}.sol").is_file()
+            }
+            if missing:
+                found[table.parent.relative_to(ROOT).as_posix(), level] = missing
+        self.assertEqual(found, WITHOUT_PATH)
 
 
 class CommandLine(unittest.TestCase):

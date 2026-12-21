@@ -172,10 +172,12 @@ path 0 93 89 7 98 94 92 3 4 91 90 86 88 84 82 85 76 71 70 73 79 80 49 65 68 41 4
 
   The closing depot is the depot counted once: it adds no weight or profit, and it is no repeat for elementarity or ng-feasibility.
 
-A file holds any one optimal path; ties are not listed. There is a file only beside a value of a table, and none beside 0.000, which means that no path costs less than 0. Every other value has one, except these:
+A file holds any one optimal path; ties are not listed. There is a file only beside a value listed in a table, and none beside 0.000, which means that no path costs less than 0. (The elementary tables of spprclib and roberti list a positive optimum as it is: F-n72-k4_a's is 0.005.) Every other listed value has a file, except these:
 
-- **roberti**: all 31 at ng 8, and F-n135-k7_a and M-n121-k7_a at ng 16 and 24.
-- **spprclib**: G-n262-k25-316, elementary.
+- **roberti, ng 8**: E-n76-k7_a, E-n76-k14_b, E-n101-k14_b, F-n72-k4_a, M-n121-k7_a, M-n121-k7_b, M-n151-k12_a, M-n200-k16_a, P-n76-k4_a, P-n76-k5_a and P-n101-k4_a.
+- **spprclib, elementary**: G-n262-k25-316.
+
+Where the path of one level is also optimal at another, its file can be repeated there; the `# source` line then says so.
 
 A path is ng-feasible with the ng sets N(v) when it never enters a vertex in its memory: the memory is empty at the source and becomes (M ∩ N(j)) ∪ {j} on entering j. For rcspp, N(v) is v and the vertices of its `n` line; for spprclib and roberti, the sets of [Reference optima](#reference-optima).
 
