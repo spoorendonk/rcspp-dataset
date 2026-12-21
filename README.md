@@ -142,7 +142,7 @@ Sources: the spprclib elementary optima are from Jepsen, Petersen and Spoorendon
 
 ## Optimal paths
 
-Beside a reference value there can be a path that reaches it, for debugging. When a solver misses a value, running the stored path through the solver's own feasibility and cost code tells a resource or dominance bug (the path is rejected) from a search bug (it is accepted but never found). A path shows that the value is reached, not that nothing is cheaper: optimality rests on the source named in the table's header.
+Beside a reference value there can be a path that reaches it, for debugging. When a solver misses a value, running the stored path through the solver's own feasibility and cost code tells a resource, ng-set or cost bug (the path is rejected or costed differently) from a dominance or search bug (it is accepted but never found). A path shows that the value is reached, not that nothing is cheaper: optimality rests on the source named in the table's header.
 
 ### Format (`.sol`)
 
@@ -170,7 +170,7 @@ path 0 93 89 7 98 94 92 3 4 91 90 86 88 84 82 85 76 71 70 73 79 80 49 65 68 41 4
   - **spprclib**: from 1, as `DEMAND_SECTION`. A path starts and ends at node 1, the depot: `path 1 … 1`.
   - **roberti**: from 1, as `NODE_COORD_SECTION`. A path starts and ends at the depot of `DEPOT_SECTION` (node 1 in all 31 files).
 
-  The closing depot is the depot counted once: it adds no weight or profit, and it is no repeat for elementarity or ng-feasibility.
+  The closing depot is the depot counted once: it adds no weight, profit or demand, and it is no repeat for elementarity or ng-feasibility.
 
 A file holds any one optimal path; ties are not listed. There is a file only beside a value listed in a table, and none beside 0.000, which means that no path costs less than 0. (The elementary tables of spprclib and roberti list a positive optimum as it is: F-n72-k4_a's is 0.005.) Every other listed value has a file, except these:
 

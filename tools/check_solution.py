@@ -58,8 +58,9 @@ class Instance:
     The cost of a path is node_cost(source) plus, for each arc (i, j), the arc's
     cost and node_cost(j), except that a tour's closing depot adds no node cost:
     it is the depot counted once. The load is the sum of demand(j) over the
-    vertices after the source, likewise without the closing depot, and must
-    not exceed capacity(j) at any of them.
+    vertices on the path, likewise without the closing depot, and must not
+    exceed capacity(j) at any vertex after the source. (The source's demand is
+    0 in every instance of the dataset.)
     """
 
     kind = ""
@@ -280,13 +281,13 @@ class VrpInstance(Instance):
             self.demands = _pairs(sections["DEMAND_SECTION"], n, "DEMAND_SECTION", float)
             self.profits = _pairs(sections["PROFIT_SECTION"], n, "PROFIT_SECTION", float)
             depots = [int(x) for x in sections["DEPOT_SECTION"]]
+            if len(coord) != 3 * n:
+                raise CheckError(f"NODE_COORD_SECTION has {len(coord)} numbers, not {3 * n}")
+            self.xy = {}
+            for t in range(0, len(coord), 3):
+                self.xy[int(coord[t])] = (float(coord[t + 1]), float(coord[t + 2]))
         except (KeyError, ValueError) as exc:
             raise CheckError(f"missing or unreadable keyword or section: {exc}") from exc
-        if len(coord) != 3 * n:
-            raise CheckError(f"NODE_COORD_SECTION has {len(coord)} numbers, not {3 * n}")
-        self.xy = {}
-        for t in range(0, len(coord), 3):
-            self.xy[int(coord[t])] = (float(coord[t + 1]), float(coord[t + 2]))
         if sorted(self.xy) != list(range(1, n + 1)):
             raise CheckError(f"NODE_COORD_SECTION is not the nodes 1..{n}")
         if len(depots) != 2 or depots[1] != -1 or depots[0] not in self.xy:
@@ -502,7 +503,11 @@ class Checker:
             return None, ["not a <set>/solutions/<instance>.<level>.sol path"]
         stem, level = name[: -len(".sol")].rsplit(".", 1)
         set_name = sol_path.parent.parent.relative_to(self.sol_root).as_posix()
-        return self.check_text(sol_path.read_text(), set_name, stem, level)
+        try:
+            text = sol_path.read_text()
+        except (OSError, UnicodeDecodeError) as exc:
+            return None, [f"cannot read it: {exc}"]
+        return self.check_text(text, set_name, stem, level)
 
     def check_text(self, text, set_name, stem, level):
         """check_file of the text of <set_name>/solutions/<stem>.<level>.sol."""

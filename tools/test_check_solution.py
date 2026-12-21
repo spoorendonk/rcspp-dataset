@@ -222,6 +222,10 @@ class VrpPaths(unittest.TestCase):
         _, errors = cs.check_path(self.inst, [1, 2, 3, 4, 1], "elementary")
         self.assertTrue(has(errors, "capacity"), errors)
 
+    def test_bad_file(self):
+        with self.assertRaises(cs.CheckError):
+            cs.VrpInstance(VRP.replace("2 3 4\n", "2 3,5 4\n"))
+
     def test_ng_sets(self):
         # From 3: d(3,2) - p(2) = 4 - 4.25 is less than d(3,4) - p(4) = 1 - 0.5.
         self.assertEqual(self.inst.ng_sets(2), {2: {2, 3}, 3: {3, 2}, 4: {4, 3}})
@@ -378,6 +382,15 @@ class CommandLine(unittest.TestCase):
     def test_misplaced_file(self):
         status, out = self.run_all({"roberti/F-n45-k4_a.elementary.sol": self.sol("-13.714")})
         self.assertEqual(status, 1, out)
+
+    def test_missing_file(self):
+        # The missing file fails, and the one after it is still checked.
+        folder = ROOT / "roberti" / "solutions"
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            status = cs.main([str(folder / "none.ng8.sol"), str(folder / "F-n45-k4_a.elementary.sol")])
+        self.assertEqual(status, 1)
+        self.assertIn("1 of 2 .sol files pass", out.getvalue())
 
     def test_no_files(self):
         status, out = self.run_all({})
