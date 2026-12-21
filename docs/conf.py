@@ -11,6 +11,7 @@ the site cannot disagree with them.
 
 import html
 import re
+import struct
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -134,7 +135,11 @@ html_theme_options = {
     ],
 }
 # Named one by one, so that _static gets nothing else of figures/.
-html_static_path = ["figures/logo-light.svg", "figures/logo-dark.svg"]
+html_static_path = [
+    "figures/logo-light.svg",
+    "figures/logo-dark.svg",
+    "figures/optimal-path-card.png",
+]
 html_favicon = "figures/favicon.svg"
 # No link from the figure to its SVG: the dark one is transparent, and hard to
 # read alone on a browser's white page.
@@ -148,9 +153,22 @@ SUMMARY = (
 )
 
 # Open Graph tags, so that a link to the site shows a card on LinkedIn and
-# elsewhere.
+# elsewhere. The image is a PNG, as they render no SVG; figures/make_card.py
+# draws it, and its size is read from its header.
+CARD = ROOT / "docs" / "figures" / "optimal-path-card.png"
+CARD_WIDTH, CARD_HEIGHT = struct.unpack(">II", CARD.read_bytes()[16:24])
 ogp_site_url = html_baseurl
 ogp_site_name = "rcspp-dataset"
+ogp_image = "_static/optimal-path-card.png"
+ogp_image_alt = (
+    "rcspp-dataset: instances of the resource constrained shortest path problem, with "
+    "optimal paths, beside an instance's customers and its optimal path."
+)
+ogp_custom_meta_tags = (
+    f'<meta property="og:image:width" content="{CARD_WIDTH}" />',
+    f'<meta property="og:image:height" content="{CARD_HEIGHT}" />',
+    '<meta name="twitter:card" content="summary_large_image" />',
+)
 # Its own social cards need matplotlib, which the docs group does not install.
 ogp_social_cards = {"enable": False}
 
