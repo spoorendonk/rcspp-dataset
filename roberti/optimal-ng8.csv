@@ -1,7 +1,8 @@
 # ng-route optimum of each file at its own duals, with the ng sets of
 # bgspprc-solve --ng 8: the cost of the cheapest ng-route that visits at least
-# one customer, whatever its sign, to three decimals. Distances are rounded as the .vrp reader of bucket-graph-spprc does
-# since its #303. Each value is the agreement of two bucket-graph-spprc
+# one customer, whatever its sign, to three decimals. Distances are rounded as
+# the .vrp reader of bucket-graph-spprc does since its #303. Each value is
+# the agreement of two bucket-graph-spprc
 # searches (github.com/spoorendonk/bucket-graph-spprc at 371156d,
 # para_bidir_vec and bidir_vec, 120 s each,
 # benchmarks/instances/roberti/optimal-ng8.csv). PathWyse 1.1.0 (release tag,

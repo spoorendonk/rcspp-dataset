@@ -1,6 +1,7 @@
 # Elementary optimum of each file at its own duals (those of its ng 16 column
 # generation): the cost of the cheapest elementary path that visits at least
-# one customer, whatever its sign, to three decimals. From PathWyse 1.1.0 (release tag, commit 15a7468) with its DSSR over the file's
+# one customer, whatever its sign, to three decimals. From PathWyse 1.1.0
+# (release tag, commit 15a7468) with its DSSR over the file's
 # ng sets, run by bucket-graph-spprc (github.com/spoorendonk/bucket-graph-spprc
 # at dd4a1c7, benchmarks/run_pathwyse.sh --elementary; rows in
 # benchmarks/pathwyse-1.1.0/pathwyse-elementary.csv): a value is listed when

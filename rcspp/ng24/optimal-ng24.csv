@@ -6,9 +6,10 @@
 # bidirectional) agree on it, or one of them and PathWyse 1.1.0. C204, R204,
 # RC204 and RC208 are of the second kind (PathWyse up to 1800 s,
 # bucket-graph-spprc#308). An instance without such a value has no row; here 1
-# (R208). Two searches of bucket-graph-spprc agree on the 0.000 rows, RC208
-# among them, with their paths too, run at aceacf8 with --theta 1e18, which
-# returns the best path whatever its sign (bucket-graph-spprc#326).
+# (R208). On the cost of each 0.000 row's cheapest path, RC208's among them,
+# two searches of bucket-graph-spprc at aceacf8 with --theta 1e18, which
+# returns the best path whatever its sign, agree too; the stored path is from
+# one of them (bucket-graph-spprc#326).
 instance,optimal
 C101,0.000
 C102,0.000
