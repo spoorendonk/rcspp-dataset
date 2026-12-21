@@ -1,1 +1,5 @@
 __pycache__/
+build/
+.venv/
+# uv writes one per clone for pyproject.toml's docs group; its pins are >= bounds.
+uv.lock

@@ -1,0 +1,11 @@
+# Only the documentation site's packages: there is no Python package here, and
+# tools/check_solution.py needs the standard library alone. Build the site
+# (README, "Development") with
+#
+#   uv run --only-group docs sphinx-build -W -b html docs build/docs/html
+[dependency-groups]
+docs = [
+    "furo>=2025.12.19",
+    "myst-parser>=4.0.1",
+    "sphinx>=8.1.3",
+]
