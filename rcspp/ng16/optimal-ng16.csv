@@ -1,8 +1,12 @@
-# Optimum of the ng-route relaxation with the ng sets given in each file, to
-# three decimals; 0.000 where no path costs less than 0. From bucket-graph-spprc
+# Optimum of the ng-route relaxation with the ng sets given in each file: the
+# cost of the cheapest ng-feasible path that visits at least one customer,
+# whatever its sign, to three decimals. From bucket-graph-spprc
 # (github.com/spoorendonk/bucket-graph-spprc at 5201a76, benchmarks/bgspprc.csv):
 # a value is listed when two of its searches (mono, bidirectional, parallel
-# bidirectional) agree on it. An instance without such a value has no row.
+# bidirectional) agree on it. An instance without such a value has no row. Two
+# searches agree on the 0.000 rows with their paths too, run at aceacf8 with
+# --theta 1e18, which returns the best path whatever its sign
+# (bucket-graph-spprc#326).
 instance,optimal
 C101,0.000
 C102,0.000

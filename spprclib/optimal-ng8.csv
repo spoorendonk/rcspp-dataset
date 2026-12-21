@@ -1,6 +1,7 @@
 # Optimum of the ng-route relaxation with ng sets of size 8 (how the sets are
-# built: README, "Reference optima"), to three decimals; 0.000 where no path
-# costs less than 0. From bucket-graph-spprc (github.com/spoorendonk/bucket-graph-spprc
+# built: README, "Reference optima"): the cost of the cheapest ng-feasible path
+# that visits at least one customer, whatever its sign, to three decimals. From
+# bucket-graph-spprc (github.com/spoorendonk/bucket-graph-spprc
 # at 5201a76, benchmarks/): a value is listed when two different searches agree
 # on it, two of its own or its own and PathWyse 1.1.0. An instance without such
 # a value has no row.

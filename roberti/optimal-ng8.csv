@@ -1,6 +1,6 @@
 # ng-route optimum of each file at its own duals, with the ng sets of
-# bgspprc-solve --ng 8, to three decimals; 0.000 where no ng-route costs less
-# than 0. Distances are rounded as the .vrp reader of bucket-graph-spprc does
+# bgspprc-solve --ng 8: the cost of the cheapest ng-route that visits at least
+# one customer, whatever its sign, to three decimals. Distances are rounded as the .vrp reader of bucket-graph-spprc does
 # since its #303. Each value is the agreement of two bucket-graph-spprc
 # searches (github.com/spoorendonk/bucket-graph-spprc at 371156d,
 # para_bidir_vec and bidir_vec, 120 s each,

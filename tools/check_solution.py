@@ -16,13 +16,17 @@ path starts and ends where the set's paths do, that every arc exists, that the
 resource limits hold (time windows and capacity), and that the path is
 elementary or, at level ng<k>, ng-feasible with the set's ng sets of size k. It
 recomputes the cost and compares it with the file's `cost` line and with the
-reference table of the level (optimal.csv or optimal-ng<k>.csv).
+reference table of the level (optimal.csv or optimal-ng<k>.csv). A value there is
+the cost of the cheapest path that visits at least one customer, whatever its
+sign.
 
     tools/check_solution.py FILE.sol [FILE.sol ...]
-    tools/check_solution.py --all             every .sol file in the repository
+    tools/check_solution.py --all             every .sol file in the repository,
+                                              and that every value has one
     tools/check_solution.py --all --from DIR  every one under DIR, laid out alike
 
-Exit status 0 when every file passes, 1 when one fails or --all finds none.
+Exit status 0 when every file passes, 1 when one fails, --all finds none, or
+--all without --from finds a value that has no file and is not in WITHOUT_PATH.
 Standard library only.
 """
 
@@ -42,6 +46,10 @@ TOLERANCE = 0.0005 + 1e-6
 LEVEL_RE = re.compile(r"^(elementary|ng([1-9][0-9]*))$")
 COST_RE = re.compile(r"^-?[0-9]+\.[0-9]{3}$")
 HEADER_KEYS = ("instance", "set", "level", "source")
+
+# The listed values that have no .sol file, by set and level: README, "Optimal
+# paths". A path added for one of them is taken off both lists.
+WITHOUT_PATH = {("spprclib", "elementary"): {"G-n262-k25-316"}}
 
 
 class CheckError(Exception):
@@ -350,6 +358,8 @@ def check_path(inst, path, level):
     if path[-1] != inst.sink:
         errors.append(f"ends at {path[-1]}, not at the sink {inst.sink}")
     inner = path[1:-1]
+    if not inner:
+        errors.append("visits no customer")
     for v in (inst.source, inst.sink):
         if v in inner:
             errors.append(f"passes {v} (source or sink) before its end")
@@ -468,9 +478,7 @@ def compare_costs(recomputed, sol_cost, table_value):
     errors = []
     if abs(recomputed - sol_cost) > TOLERANCE:
         errors.append(f"the path costs {recomputed:.6f}, the file says {sol_cost:.3f}")
-    if table_value == 0.0:
-        errors.append("the table's value is 0.000, which is no path: no file is kept for it")
-    elif abs(recomputed - table_value) > TOLERANCE:
+    if abs(recomputed - table_value) > TOLERANCE:
         errors.append(f"the path costs {recomputed:.6f}, the table says {table_value:g}")
     return errors
 
@@ -548,11 +556,25 @@ class Checker:
         """Every .sol file, one outside a solutions/ folder too, which then fails."""
         return sorted(self.sol_root.glob("**/*.sol"))
 
+    def values_without_file(self):
+        """{(set, level): instances} of the tables' values with no .sol file in the repository."""
+        missing = {}
+        for table in sorted(self.root.glob("**/optimal*.csv")):
+            level = "elementary" if table.name == "optimal.csv" else table.stem[len("optimal-") :]
+            stems = {
+                stem
+                for stem in self._cached(self.tables, table, read_table)
+                if not (table.parent / "solutions" / f"{stem}.{level}.sol").is_file()
+            }
+            if stems:
+                missing[table.parent.relative_to(self.root).as_posix(), level] = stems
+        return missing
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("files", nargs="*", type=Path, help=".sol files to check")
-    parser.add_argument("--all", action="store_true", help="check every .sol file in the repository (or under --from)")
+    parser.add_argument("--all", action="store_true", help="check every .sol file in the repository, and that every value has one (or every .sol file under --from)")
     parser.add_argument(
         "--from",
         dest="sol_root",
@@ -564,7 +586,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.all == bool(args.files):
         parser.error("give .sol files or --all, not both or neither")
-    checker = Checker(sol_root=args.sol_root)
+    checker = Checker(ROOT, args.sol_root)
     files = checker.all_files() if args.all else args.files
     if not files:
         print(f"no .sol files under {checker.sol_root}")
@@ -583,7 +605,18 @@ def main(argv=None):
         elif not args.quiet:
             print(f"ok   {shown}  {recomputed:.3f}")
     print(f"{len(files) - failed} of {len(files)} .sol files pass")
-    return 1 if failed else 0
+    unlisted = 0
+    if args.all and args.sol_root is None:
+        try:
+            missing = checker.values_without_file()
+        except (CheckError, ValueError) as exc:
+            print(f"FAIL {exc}")
+            return 1
+        for (set_name, level), stems in missing.items():
+            for stem in sorted(stems - WITHOUT_PATH.get((set_name, level), set())):
+                unlisted += 1
+                print(f"FAIL {set_name}/{table_name(level)}: the value of {stem} has no .sol file")
+    return 1 if failed or unlisted else 0
 
 
 if __name__ == "__main__":

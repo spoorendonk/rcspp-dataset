@@ -1,6 +1,6 @@
 # ng-route optimum of each file at its own duals, with the ng sets of
-# bgspprc-solve --ng 16, to three decimals; 0.000 where no ng-route costs less
-# than 0. Distances are rounded as the .vrp reader of bucket-graph-spprc does
+# bgspprc-solve --ng 16: the cost of the cheapest ng-route that visits at least
+# one customer, whatever its sign, to three decimals. Distances are rounded as the .vrp reader of bucket-graph-spprc does
 # since its #303. Each value is the agreement of two bucket-graph-spprc
 # searches (github.com/spoorendonk/bucket-graph-spprc at 371156d,
 # para_bidir_vec and bidir_vec, 120 s each,
@@ -10,7 +10,9 @@
 # to three decimals with 28 of the 30 rows; PathWyse did not finish on
 # F-n135-k7_a, M-n121-k7_a, whose rows rest on the two bgspprc searches alone.
 # An instance without a value from both bgspprc searches has no row; here 1
-# (M-n121-k7_b).
+# (M-n121-k7_b). F-n72-k4_a's positive value is from two searches at aceacf8,
+# mono and parallel bidirectional, with --theta 1e18, which returns the best
+# path whatever its sign (bucket-graph-spprc#326).
 instance,optimal
 E-n101-k14_a,-6.667
 E-n101-k14_b,-2.594
@@ -26,7 +28,7 @@ E-n76-k8_a,-7.349
 E-n76-k8_b,-19.209
 F-n135-k7_a,-13.856
 F-n45-k4_a,-13.714
-F-n72-k4_a,0.000
+F-n72-k4_a,0.005
 M-n121-k7_a,-15.261
 M-n151-k12_a,-5.799
 M-n151-k12_b,-3.509

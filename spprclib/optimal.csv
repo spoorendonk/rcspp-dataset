@@ -1,5 +1,5 @@
-# Elementary optimum: the least cost of an elementary depot-to-depot path within
-# the capacity. From Jepsen, Petersen and Spoorendonk (2008), Table 1: "A
+# Elementary optimum: the cost of the cheapest elementary depot-to-depot path
+# within the capacity that visits at least one customer, whatever its sign. From Jepsen, Petersen and Spoorendonk (2008), Table 1: "A
 # Branch-and-Cut Algorithm for the Elementary Shortest Path Problem with a
 # Capacity Constraint", Technical Report 08/01, DIKU.
 instance,optimal

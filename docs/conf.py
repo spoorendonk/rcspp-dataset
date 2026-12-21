@@ -181,9 +181,7 @@ def _check_solutions(name: str, solutions: Path, levels: list[tuple[str, str, di
     So a path cannot go unseen: a file under a name the page does not look
     for, or at a level or instance it does not list, stops the build.
     """
-    shown = {
-        f"{inst}.{lv}.sol" for lv, _, values in levels for inst, v in values.items() if not _is_zero(v)
-    }
+    shown = {f"{inst}.{lv}.sol" for lv, _, values in levels for inst in values}
     if not solutions.exists():
         return
     # Dotfiles (.DS_Store, editor swap files) are a local tree's, never committed.
@@ -191,15 +189,11 @@ def _check_solutions(name: str, solutions: Path, levels: list[tuple[str, str, di
         p.name for p in solutions.iterdir() if not p.name.startswith(".") and p.name not in shown
     )
     if unshown:
-        raise RuntimeError(f"{name}/solutions: files beside no listed nonzero value: {unshown}")
+        raise RuntimeError(f"{name}/solutions: files beside no listed value: {unshown}")
 
 
 def _level_title(level: str) -> str:
     return "elementary" if level == "elementary" else f"ng {level[2:]}"
-
-
-def _is_zero(value: str) -> bool:
-    return float(value) == 0.0
 
 
 def _check_solution_places() -> None:
@@ -226,8 +220,8 @@ def tables_markdown() -> str:
     if found != listed:
         raise RuntimeError(f"docs/conf.py SETS {sorted(listed)} but tables in {sorted(found)}")
 
-    summary = ["| Set | Level | Instances | Values | 0.000 | Paths | Values with no path |"]
-    summary.append("|---|---|---:|---:|---:|---:|---|")
+    summary = ["| Set | Level | Instances | Values | Paths | Values with no path |"]
+    summary.append("|---|---|---:|---:|---:|---|")
     sections = []
     for name, ext in SETS:
         set_dir = ROOT / name
@@ -244,8 +238,6 @@ def tables_markdown() -> str:
                 value = values.get(inst)
                 if value is None:
                     cells += [NO_VALUE, ""]
-                elif _is_zero(value):
-                    cells += [value, ""]
                 else:
                     has_path = (solutions / f"{inst}.{lv}.sol").is_file()
                     cells += [value, "yes" if has_path else "**no**"]
@@ -258,12 +250,11 @@ def tables_markdown() -> str:
                 raise RuntimeError(f"{name}: values for instances with no file: {unknown}")
             table = "optimal.csv" if lv == "elementary" else f"optimal-{lv}.csv"
             sources.append(f"- **`{table}`**: {_escape(comment)}")
-            nonzero = [i for i, v in values.items() if not _is_zero(v)]
-            paths = [i for i in nonzero if (solutions / f"{i}.{lv}.sol").is_file()]
-            missing = sorted(set(nonzero) - set(paths), key=_natural)
+            paths = [i for i in values if (solutions / f"{i}.{lv}.sol").is_file()]
+            missing = sorted(set(values) - set(paths), key=_natural)
             summary.append(
                 f"| [{name}](#{name.replace('/', '')}) | {_level_title(lv)} | {len(instances)}"
-                f" | {len(values)} | {len(values) - len(nonzero)} | {len(paths)}"
+                f" | {len(values)} | {len(paths)}"
                 f" | {', '.join(f'`{i}`' for i in missing)} |"
             )
 

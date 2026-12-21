@@ -123,8 +123,12 @@ Jepsen et al. (2014) also imposed a lower bound on the load, max{min_i d_i, sum_
 
 Each folder has tables with the columns `instance,optimal`. Lines that start with `#` are comments and say where the values come from.
 
-- **`optimal.csv`**: the elementary optimum, the least cost of a path that visits no vertex twice. For rcspp, as in its ng tables, a value is 0.000 where no such path costs less than 0, and each of `ng8`, `ng16` and `ng24` has its own table, as its files have their own duals.
-- **`optimal-ng<k>.csv`**: the optimum of the ng-route relaxation with ng sets of size k, to three decimals. It is the least cost of a path that costs less than 0, and 0.000 where there is none.
+A value is the cost of the cheapest path that visits at least one customer, whatever its sign, to three decimals:
+
+- **`optimal.csv`**: the elementary optimum, over the paths that visit no vertex twice. For rcspp, each of `ng8`, `ng16` and `ng24` has its own table, as its files have their own duals.
+- **`optimal-ng<k>.csv`**: the optimum of the ng-route relaxation with ng sets of size k, over the ng-feasible paths.
+
+The rcspp values are non-negative by construction, and here all 0.000, except those of the four files named below: a file holds the duals of the last column-generation round at its level, where no path of negative cost is left and the paths in the optimal basis cost 0. The duals in a file are rounded, so a stored path's cost, summed exactly, is between -0.000008 and 0 there. A solver that looks only for paths of negative cost, as in column generation, can therefore rightly end with "no negative path" on these files; that agrees with the value 0.000 but does not find the path. To get a path, let the solver return its best one whatever the sign, as `bgspprc-solve --theta 1e18` does. The same holds for F-n72-k4_a of roberti, whose value is 0.005 at ng 16, at ng 24 and elementary.
 
 The rcspp files give their ng sets. For spprclib and roberti the ng set of a customer v is v and the k - 1 other customers j with the cheapest arc (v, j), ties to the lower ID; the depot is in no set. The cost of an arc here includes the node it enters: d(v, j) + w(j) for spprclib, and d(v, j) minus the profit of j for roberti. These are the sets that `bgspprc-solve --ng k` of [bucket-graph-spprc](https://github.com/spoorendonk/bucket-graph-spprc) builds.
 
@@ -145,6 +149,8 @@ No elementary optimum is missing. What is missing of the ng ones:
 - **roberti**: M-n121-k7_b at ng 16 and 24 has no confirmed value.
 
 C204, R204, R208 and RC204 at ng 24 were captured before the column generation had converged, so each has a path of negative cost.
+
+The 0.000 values of rcspp, and F-n72-k4_a of roberti at ng 16 and 24, were solved again for their paths with bucket-graph-spprc and `--theta 1e18`: at each ng size two different searches agree, and the elementary paths cost what PathWyse 1.1.0 finds, to three decimals.
 
 Sources: the spprclib elementary optima are from Jepsen, Petersen and Spoorendonk (2008), Table 1. The roberti ones are proven by [PathWyse](https://github.com/idea-idsia/pathwyse) 1.1.0, run by bucket-graph-spprc, for 28 instances, and by bucket-graph-spprc with `--dynamic-ng` for F-n135-k7_a, M-n121-k7_a and M-n121-k7_b. The rcspp ones are from PathWyse 1.1.0, run by bucket-graph-spprc. The ng optima were computed with bucket-graph-spprc, except M-n121-k7-260 and M-n200-k17-12 of spprclib at ng 24, which are from PathWyse 1.1.0 alone, and F-n135-k7_a and M-n121-k7_a of roberti at ng 24, which are their elementary optimum by the bound above. The others of spprclib at ng 8 and 24 agree with PathWyse 1.1.0, and so do those of roberti, except F-n135-k7_a and M-n121-k7_a at ng 16: PathWyse did not finish on them, and they rest on two searches of bucket-graph-spprc.
 
@@ -181,9 +187,8 @@ path 0 93 89 7 98 94 92 3 4 91 90 86 88 84 82 85 76 71 70 73 79 80 49 65 68 41 4
 
   The closing depot is the depot counted once: it adds no weight, profit or demand, and it is no repeat for elementarity or ng-feasibility.
 
-A file holds any one optimal path; ties are not listed. There is a file only beside a value listed in a table, and none beside 0.000, which means that no path costs less than 0. (The elementary tables of spprclib and roberti list a positive optimum as it is: F-n72-k4_a's is 0.005.) Every other listed value has a file, except these:
+A file holds any one optimal path; ties are not listed. There is a file only beside a value listed in a table, and every listed value has one, whatever its sign, except this:
 
-- **roberti, ng 8**: E-n76-k7_a, E-n76-k14_b, E-n101-k14_b, F-n72-k4_a, M-n121-k7_a, M-n121-k7_b, M-n151-k12_a, M-n200-k16_a, P-n76-k4_a, P-n76-k5_a and P-n101-k4_a.
 - **spprclib, elementary**: G-n262-k25-316.
 
 Where the path of one level is also optimal at another, its file can be repeated there; the `# source` line then says so.
@@ -195,13 +200,13 @@ A path is ng-feasible with the ng sets N(v) when it never enters a vertex in its
 `tools/check_solution.py` checks `.sol` files with the Python standard library only, independent of every solver:
 
 ```bash
-python3 -I tools/check_solution.py --all                 # every .sol file in the repository
+python3 -I tools/check_solution.py --all                 # every .sol file in the repository, and that every value has one
 python3 -I tools/check_solution.py spprclib/solutions/B-n45-k6-54.ng8.sol
 python3 -I tools/check_solution.py --all --from DIR      # .sol files under DIR, laid out as here
 python3 -I tools/test_check_solution.py                  # the checker's own tests
 ```
 
-It reads the instance file and checks that the path starts and ends as above, that every arc exists, that the resource limits hold (on rcspp, the time windows, with the time at j max(t_i + time(i, j), a_j) ≤ b_j, and on every set the capacity), and that the path is elementary or ng-feasible as its level says. It recomputes the cost from the set's definition, and checks that it is within 0.0005 of the file's `cost` and of the table's value. `--all` is the repository's test: every `.sol` file in it passes.
+It reads the instance file and checks that the path starts and ends as above and visits at least one customer, that every arc exists, that the resource limits hold (on rcspp, the time windows, with the time at j max(t_i + time(i, j), a_j) ≤ b_j, and on every set the capacity), and that the path is elementary or ng-feasible as its level says. It recomputes the cost from the set's definition, and checks that it is within 0.0005 of the file's `cost` and of the table's value. `--all` is the repository's test: every `.sol` file in it passes, and every listed value has one, except those the checker lists as `WITHOUT_PATH`, the exceptions above.
 
 ### Checking your own solver's paths
 
@@ -211,7 +216,7 @@ Write your solver's optimal paths as `.sol` files under a folder of your own, la
 python3 -I tools/check_solution.py --all --from my-paths
 ```
 
-`my-paths/spprclib/solutions/B-n45-k6-54.ng8.sol` is then checked as `spprclib/solutions/B-n45-k6-54.ng8.sol` would be. A file passes when it reads as the format says, its path is feasible at its level and it costs the table's value. Otherwise the message says what failed: the file cannot be read, the path breaks a rule, its cost is not what the file says, or it is feasible but its cost is not the reference value. A path costlier than the value is not optimal; one cheaper than it, at a level whose value is listed, contradicts the table, so please open an issue with the file. A level whose value is 0.000, or that has no value, has no path to compare with, and a file for it fails too.
+`my-paths/spprclib/solutions/B-n45-k6-54.ng8.sol` is then checked as `spprclib/solutions/B-n45-k6-54.ng8.sol` would be. A file passes when it reads as the format says, its path is feasible at its level and it costs the table's value. Otherwise the message says what failed: the file cannot be read, the path breaks a rule, its cost is not what the file says, or it is feasible but its cost is not the reference value. A path costlier than the value is not optimal; one cheaper than it, at a level whose value is listed, contradicts the table, so please open an issue with the file. A level that has no value has nothing to compare with, and a file for it fails too. With `--from`, only the files that are there are checked: a value without a file, as where your solver finds no path of negative cost, is no failure.
 
 <!-- docs:citing -->
 ## Citing

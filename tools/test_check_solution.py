@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -296,9 +297,22 @@ class SolutionFiles(unittest.TestCase):
         self.assertTrue(has(errors, "no table"), errors)
 
     def test_zero_value(self):
-        # rcspp/ng8 C101 has 0.000: no path is kept for it.
+        # rcspp/ng8 C101 has 0.000, the cost of its cheapest path.
+        cost, errors = self.check("rcspp/ng8", "C101", "elementary", "0.000", "0 57 54 53 56 58 60 64 66 101")
+        self.assertEqual(errors, [])
+        self.assertAlmostEqual(cost, 0, places=3)
+
+    def test_positive_value(self):
+        # roberti F-n72-k4_a has 0.005 at ng 16: no path costs less.
+        cost, errors = self.check("roberti", "F-n72-k4_a", "ng16", "0.005", "1 15 2 12 1")
+        self.assertEqual(errors, [])
+        self.assertAlmostEqual(cost, 0.005)
+
+    def test_no_customer(self):
         _, errors = self.check("rcspp/ng8", "C101", "elementary", "0.000", "0 101")
-        self.assertTrue(has(errors, "no file is kept"), errors)
+        self.assertTrue(has(errors, "visits no customer"), errors)
+        _, errors = self.check("roberti", "F-n72-k4_a", "ng16", "0.005", "1 1")
+        self.assertTrue(has(errors, "visits no customer"), errors)
 
     def test_rcspp_path(self):
         # C204 at ng 24: an elementary path of PathWyse 1.1.0.
@@ -317,41 +331,22 @@ class SolutionFiles(unittest.TestCase):
         self.assertTrue(has(errors, "not elementary"), errors)
 
 
-# The listed values, 0.000 aside, that have no .sol file: README, "Optimal
-# paths". A path added for one of them is taken off both lists.
-WITHOUT_PATH = {
-    ("roberti", "ng8"): {
-        "E-n76-k7_a",
-        "E-n76-k14_b",
-        "E-n101-k14_b",
-        "F-n72-k4_a",
-        "M-n121-k7_a",
-        "M-n121-k7_b",
-        "M-n151-k12_a",
-        "M-n200-k16_a",
-        "P-n76-k4_a",
-        "P-n76-k5_a",
-        "P-n101-k4_a",
-    },
-    ("spprclib", "elementary"): {"G-n262-k25-316"},
-}
-
-
 class Coverage(unittest.TestCase):
     def test_values_without_path(self):
-        tables = sorted(ROOT.glob("**/optimal*.csv"))
-        self.assertTrue(tables)
-        found = {}
-        for table in tables:
-            level = "elementary" if table.stem == "optimal" else table.stem[len("optimal-") :]
-            missing = {
-                stem
-                for stem, value in cs.read_table(table).items()
-                if value != 0.0 and not (table.parent / "solutions" / f"{stem}.{level}.sol").is_file()
-            }
-            if missing:
-                found[table.parent.relative_to(ROOT).as_posix(), level] = missing
-        self.assertEqual(found, WITHOUT_PATH)
+        # Equal, not only a subset: a listed value that has a file by now is
+        # taken off the list.
+        self.assertEqual(cs.Checker(ROOT).values_without_file(), cs.WITHOUT_PATH)
+
+    def test_missing_files_are_found(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "a" / "b"
+            (folder / "solutions").mkdir(parents=True)
+            (folder / "optimal.csv").write_text("# c\ninstance,optimal\nX,0.000\nY,-1.000\n")
+            (folder / "optimal-ng8.csv").write_text("instance,optimal\nX,0.000\nY,-1.000\n")
+            (folder / "solutions" / "X.elementary.sol").touch()
+            (folder / "solutions" / "X.ng8.sol").touch()
+            (folder / "solutions" / "Y.ng8.sol").touch()
+            self.assertEqual(cs.Checker(tmp).values_without_file(), {("a/b", "elementary"): {"Y"}})
 
 
 class CommandLine(unittest.TestCase):
@@ -395,6 +390,29 @@ class CommandLine(unittest.TestCase):
     def test_no_files(self):
         status, out = self.run_all({})
         self.assertEqual(status, 1, out)
+
+    def test_value_without_file(self):
+        # --all on a repository of one instance with two values and one file.
+        # The value without a file fails, unless WITHOUT_PATH lists it.
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "s"
+            (folder / "solutions").mkdir(parents=True)
+            (folder / "T.vrp").write_text(VRP)
+            (folder / "optimal.csv").write_text("instance,optimal\nT,2.250\n")
+            (folder / "optimal-ng2.csv").write_text("instance,optimal\nT,2.250\n")
+            sol = SOL.format(stem="T", set="s", level="elementary", cost="2.250", path="1 2 3 1")
+            (folder / "solutions" / "T.elementary.sol").write_text(sol)
+            for listed, want in (({}, 1), ({("s", "ng2"): {"T"}}, 0)):
+                out = io.StringIO()
+                with (
+                    mock.patch.object(cs, "WITHOUT_PATH", listed),
+                    mock.patch.object(cs, "ROOT", Path(tmp)),
+                    contextlib.redirect_stdout(out),
+                ):
+                    status = cs.main(["--all"])
+                self.assertEqual(status, want, out.getvalue())
+                self.assertIn("1 of 1 .sol files pass", out.getvalue())
+                self.assertEqual("s/optimal-ng2.csv: the value of T has no .sol file" in out.getvalue(), want == 1)
 
 
 class SolutionText(unittest.TestCase):
