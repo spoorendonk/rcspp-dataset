@@ -69,7 +69,7 @@ Cite the dataset, and the work an instance set comes from:
 - **rcspp**: Petersen and Spoorendonk (2025), above, on the VRPTW instances of M. M. Solomon (1987). Algorithms for the vehicle routing and scheduling problems with time window constraints. Operations Research 35(2), 254–265. [doi:10.1287/opre.35.2.254](https://doi.org/10.1287/opre.35.2.254).
 - **spprclib**: M. Jepsen, B. Petersen and S. Spoorendonk (2008). A branch-and-cut algorithm for the elementary shortest path problem with a capacity constraint. Technical Report 08/01, DIKU, University of Copenhagen.
 - **roberti**: M. K. Jepsen, B. Petersen, S. Spoorendonk and D. Pisinger (2014). A branch-and-cut algorithm for the capacitated profitable tour problem. Discrete Optimization 14, 78–96. [doi:10.1016/j.disopt.2014.08.001](https://doi.org/10.1016/j.disopt.2014.08.001). The pricing code is that of R. Baldacci, A. Mingozzi and R. Roberti (2011). New route relaxation and pricing strategies for the vehicle routing problem. Operations Research 59(5), 1269–1283. [doi:10.1287/opre.1110.0975](https://doi.org/10.1287/opre.1110.0975).
-- **Optima**: Spoorendonk (2026), above: the capacitated profitable tour paper for the roberti elementary optima, the bucket-graph-spprc paper for the ng optima.
+- **Optima**: Jepsen, Petersen and Spoorendonk (2008) for the spprclib elementary optima. The others were computed with PathWyse (Salani and Basso, 2023, above) and bucket-graph-spprc (Spoorendonk, 2026, above); [Reference optima](docs/optima.md) says which with which.
 
 GitHub's *Cite this repository* reads `CITATION.cff`.
 
