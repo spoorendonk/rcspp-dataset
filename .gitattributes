@@ -1,4 +1,5 @@
-# Instance files and tables are kept byte for byte: no line-ending conversion.
+# Instance files, tables and paths are kept byte for byte: no line-ending conversion.
+*.sol -text
 *.graph -text
 *.sppcc -text
 *.vrp -text

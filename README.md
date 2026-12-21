@@ -17,7 +17,10 @@ rcspp/
   ng24/    56 .graph files, optimal.csv, optimal-ng24.csv
 spprclib/  45 .sppcc files, optimal.csv, optimal-ng{8,16,24}.csv
 roberti/   31 .vrp files, optimal.csv, optimal-ng{8,16,24}.csv
+tools/     check_solution.py, which checks the optimal paths, and its tests
 ```
+
+Each set folder can have a `solutions/` folder with optimal paths beside the reference values (see [Optimal paths](#optimal-paths)).
 
 ## Getting the files
 
@@ -136,6 +139,58 @@ No elementary optimum is missing. What is missing of the ng ones:
 C204, R204, R208 and RC204 at ng 24 were captured before the column generation had converged, so each has a path of negative cost.
 
 Sources: the spprclib elementary optima are from Jepsen, Petersen and Spoorendonk (2008), Table 1. The roberti ones are proven by [PathWyse](https://github.com/idea-idsia/pathwyse) 1.1.0, run by bucket-graph-spprc, for 28 instances, and by bucket-graph-spprc with `--dynamic-ng` for F-n135-k7_a, M-n121-k7_a and M-n121-k7_b. The rcspp ones are from PathWyse 1.1.0, run by bucket-graph-spprc. The ng optima were computed with bucket-graph-spprc, except M-n121-k7-260 and M-n200-k17-12 of spprclib at ng 24, which are from PathWyse 1.1.0 alone, and F-n135-k7_a and M-n121-k7_a of roberti at ng 24, which are their elementary optimum by the bound above. The others of spprclib at ng 8 and 24 agree with PathWyse 1.1.0, and so do those of roberti, except F-n135-k7_a and M-n121-k7_a at ng 16: PathWyse did not finish on them, and they rest on two searches of bucket-graph-spprc.
+
+## Optimal paths
+
+Beside a reference value there can be a path that reaches it, for debugging. When a solver misses a value, running the stored path through the solver's own feasibility and cost code tells a resource or dominance bug (the path is rejected) from a search bug (it is accepted but never found). A path shows that the value is reached, not that nothing is cheaper: optimality rests on the source named in the table's header.
+
+### Format (`.sol`)
+
+One plain-text file per instance and level, `<set>/solutions/<instance>.<level>.sol`, where the level is `elementary` (the value in `optimal.csv`) or `ng<k>` (the value in `optimal-ng<k>.csv`):
+
+```
+rcspp/ng24/solutions/C204.elementary.sol
+spprclib/solutions/B-n45-k6-54.ng8.sol
+roberti/solutions/F-n45-k4_a.elementary.sol
+```
+
+```
+# instance: C204
+# set: rcspp/ng24
+# level: elementary
+# source: PathWyse 1.1.0 (PWBucket, --parallel 1, ...) via bucket-graph-spprc run_pathwyse.sh at 3ea578b
+cost -154.001
+path 0 93 89 7 98 94 92 3 4 91 90 86 88 84 82 85 76 71 70 73 79 80 49 65 68 41 48 101
+```
+
+- `# instance`, `# set` and `# level` repeat what the file's place says, and `# source` names the tool, version, commit and options that found the path. Other lines that start with `#` are comments.
+- `cost` is the path's cost, with three decimals.
+- `path` lists the vertices from source to sink, numbered as the instance file numbers them:
+  - **rcspp**: from 0, as the `v` lines. A path starts at 0 and ends at the last vertex.
+  - **spprclib**: from 1, as `DEMAND_SECTION`. A path starts and ends at node 1, the depot: `path 1 … 1`.
+  - **roberti**: from 1, as `NODE_COORD_SECTION`. A path starts and ends at the depot of `DEPOT_SECTION` (node 1 in all 31 files).
+
+  The closing depot is the depot counted once: it adds no weight or profit, and it is no repeat for elementarity or ng-feasibility.
+
+A file holds any one optimal path; ties are not listed. There is a file only beside a value of a table, and none beside 0.000, which means that no path costs less than 0. Every other value has one, except these:
+
+- **roberti**: all 31 at ng 8, and F-n135-k7_a and M-n121-k7_a at ng 16 and 24.
+- **spprclib**: G-n262-k25-316, elementary.
+
+A path is ng-feasible with the ng sets N(v) when it never enters a vertex in its memory: the memory is empty at the source and becomes (M ∩ N(j)) ∪ {j} on entering j. For rcspp, N(v) is v and the vertices of its `n` line; for spprclib and roberti, the sets of [Reference optima](#reference-optima).
+
+### Checking a path
+
+`tools/check_solution.py` checks `.sol` files with the Python standard library only, independent of every solver:
+
+```bash
+python3 -I tools/check_solution.py --all                 # every .sol file in the repository
+python3 -I tools/check_solution.py spprclib/solutions/B-n45-k6-54.ng8.sol
+python3 -I tools/check_solution.py --all --from DIR      # .sol files under DIR, laid out as here
+python3 -I tools/test_check_solution.py                  # the checker's own tests
+```
+
+It reads the instance file and checks that the path starts and ends as above, that every arc exists, that the resource limits hold (on rcspp, the time windows, with the time at j max(t_i + time(i, j), a_j) ≤ b_j, and on every set the capacity), and that the path is elementary or ng-feasible as its level says. It recomputes the cost from the set's definition, and checks that it is within 0.0005 of the file's `cost` and of the table's value. `--all` is the repository's test: every `.sol` file in it passes.
 
 ## Citing
 
