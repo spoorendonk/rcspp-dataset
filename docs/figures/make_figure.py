@@ -41,10 +41,10 @@ class Palette:
     customer: str
 
 
-LIGHT = Palette("#0f766e", "#374151", "#b6c2cf")
-DARK = Palette("#2dd4bf", "#d1d5db", "#4b5563")
-# One favicon for light and dark browser tabs: a teal between the two accents.
-FAVICON_ACCENT = "#0d9488"
+LIGHT = Palette("#0369a1", "#374151", "#b6c2cf")
+DARK = Palette("#38bdf8", "#d1d5db", "#4b5563")
+# One favicon for light and dark browser tabs: a blue between the two accents.
+FAVICON_ACCENT = "#0284c7"
 
 SCALE = 8.0  # pixels per unit of the instance's coordinates
 MARGIN = 16.0

@@ -3,7 +3,7 @@
 <!-- docs:start -->
 *Instances of the resource constrained shortest path problem, with optimal paths*
 
-[![Docs](https://img.shields.io/badge/docs-spoorendonk.dk%2Frcspp--dataset-0f766e.svg)](https://spoorendonk.dk/rcspp-dataset/)
+[![Docs](https://img.shields.io/badge/docs-spoorendonk.dk%2Frcspp--dataset-0369a1.svg)](https://spoorendonk.dk/rcspp-dataset/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/spoorendonk/rcspp-dataset/blob/main/LICENSE)
 
 Three sets of resource constrained shortest path problems (RCSPP), all pricing problems from column generation for vehicle routing: find a cheapest path from the depot back to the depot within the resource limits, where arc costs can be negative. Plain text, one instance per file, with reference optima and optimal paths.

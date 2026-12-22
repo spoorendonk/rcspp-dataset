@@ -67,15 +67,15 @@
 <circle cx="184.0" cy="432.0" r="4.2" fill="#4b5563"/>
 <circle cx="288.0" cy="328.0" r="3.8" fill="#4b5563"/>
 <circle cx="248.0" cy="144.0" r="3.6" fill="#4b5563"/>
-<path d="M288.0,304.0 L488.0,408.0 L464.0,432.0 L496.0,512.0 L496.0,560.0 L480.0,592.0 L440.0,584.0 L368.0,592.0 L368.0,504.0 Z" fill="none" stroke="#2dd4bf" stroke-width="3.5" stroke-linejoin="round"/>
-<circle cx="496.0" cy="512.0" r="9.4" fill="#2dd4bf"/>
-<circle cx="488.0" cy="408.0" r="8.3" fill="#2dd4bf"/>
-<circle cx="368.0" cy="592.0" r="8.1" fill="#2dd4bf"/>
-<circle cx="480.0" cy="592.0" r="8.0" fill="#2dd4bf"/>
-<circle cx="496.0" cy="560.0" r="7.9" fill="#2dd4bf"/>
-<circle cx="368.0" cy="504.0" r="7.7" fill="#2dd4bf"/>
-<circle cx="464.0" cy="432.0" r="6.2" fill="#2dd4bf"/>
-<circle cx="440.0" cy="584.0" r="4.9" fill="#2dd4bf"/>
+<path d="M288.0,304.0 L488.0,408.0 L464.0,432.0 L496.0,512.0 L496.0,560.0 L480.0,592.0 L440.0,584.0 L368.0,592.0 L368.0,504.0 Z" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="496.0" cy="512.0" r="9.4" fill="#38bdf8"/>
+<circle cx="488.0" cy="408.0" r="8.3" fill="#38bdf8"/>
+<circle cx="368.0" cy="592.0" r="8.1" fill="#38bdf8"/>
+<circle cx="480.0" cy="592.0" r="8.0" fill="#38bdf8"/>
+<circle cx="496.0" cy="560.0" r="7.9" fill="#38bdf8"/>
+<circle cx="368.0" cy="504.0" r="7.7" fill="#38bdf8"/>
+<circle cx="464.0" cy="432.0" r="6.2" fill="#38bdf8"/>
+<circle cx="440.0" cy="584.0" r="4.9" fill="#38bdf8"/>
 <rect x="279.0" y="295.0" width="18.0" height="18.0" rx="2.2" fill="#d1d5db"/>
 <text x="274.0" y="309.0" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="end" fill="#d1d5db">depot</text>
 </svg>
