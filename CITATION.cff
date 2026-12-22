@@ -14,7 +14,8 @@ authors:
   - family-names: Spoorendonk
     given-names: Simon
     orcid: "https://orcid.org/0009-0007-4304-6956"
-date-released: "2026-12-16"
+version: "0.1.0"
+date-released: "2026-12-22"
 license: MIT
 repository-code: "https://github.com/spoorendonk/rcspp-dataset"
 url: "https://github.com/spoorendonk/rcspp-dataset"

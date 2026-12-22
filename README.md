@@ -28,10 +28,10 @@ File formats and origins: [Instance sets](docs/sets.md).
 
 ## Getting the files
 
-Download a fixed commit rather than `main`, so that runs can be repeated:
+Download a release rather than `main`, so that runs can be repeated:
 
 ```bash
-curl -sfL https://github.com/spoorendonk/rcspp-dataset/archive/<commit>.tar.gz | tar xz
+curl -sfL https://github.com/spoorendonk/rcspp-dataset/archive/refs/tags/v0.1.0.tar.gz | tar xz
 ```
 
 ## Reference optima and paths
@@ -56,10 +56,11 @@ All values and sources: [Reference optima](https://spoorendonk.dk/rcspp-dataset/
 Cite the dataset, and the work an instance set comes from:
 
 ```bibtex
-@misc{spoorendonk2025rcspp,
+@misc{spoorendonk2026rcspp,
   author       = {Spoorendonk, Simon},
   title        = {Resource Constrained Shortest Path Problem Instances},
-  year         = {2025},
+  year         = {2026},
+  version      = {0.1.0},
   howpublished = {\url{https://github.com/spoorendonk/rcspp-dataset}}
 }
 ```
