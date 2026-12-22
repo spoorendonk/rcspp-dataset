@@ -4,93 +4,76 @@
 
 ```text
 rcspp/
-  ng8/     56 .graph files, optimal.csv, optimal-ng8.csv
-  ng16/    56 .graph files, optimal.csv, optimal-ng16.csv
-  ng24/    56 .graph files, optimal.csv, optimal-ng24.csv
-spprclib/  45 .sppcc files, optimal.csv, optimal-ng{8,16,24}.csv
-roberti/   31 .vrp files, optimal.csv, optimal-ng{8,16,24}.csv
-tools/     check_solution.py, which checks the optimal paths, and its tests
+  ng8/          56 .graph files, optimal.csv, optimal-ng8.csv
+    solutions/  optimal paths, <instance>.<level>.sol
+  ng16/         56 .graph files, optimal.csv, optimal-ng16.csv
+    solutions/
+  ng24/         56 .graph files, optimal.csv, optimal-ng24.csv
+    solutions/
+spprclib/       45 .sppcc files, optimal.csv, optimal-ng{8,16,24}.csv
+  solutions/
+roberti/        31 .vrp files, optimal.csv, optimal-ng{8,16,24}.csv
+  solutions/
+tools/          check_solution.py, the path checker, and its tests
 ```
 
-Each set folder can have a `solutions/` folder with optimal paths beside the reference values (see [Optimal paths](paths.md)).
+See [Reference optima](optima.md) for the `.csv` files and [Optimal paths](paths.md) for the `.sol` files.
 
 ## rcspp
 
-RCSPP instances with time windows, vehicle capacity and vertex neighbourhoods, introduced in Petersen and Spoorendonk (2025).
+Pricing problems with time windows, capacity and ng sets, from Petersen and Spoorendonk (2025). Each comes from solving the root node of one of the 56 Solomon VRPTW instances by column generation:
 
-### Instance generation
+- **R1, R2**: random customers, short and long time windows.
+- **C1, C2**: clustered customers, short and long time windows.
+- **RC1, RC2**: a mix of the two, short and long time windows.
 
-Instances are generated as pricing problems of the root nodes when solving the Solomon instances for the Vehicle Routing Problem with Time Windows (VRPTW) using column generation.
-
-- **Origin**: The 56 original Solomon VRPTW instances are divided into six classes:
-  - **R1, R2**: Random customer distribution (short/long time windows)
-  - **C1, C2**: Clustered customer distribution (short/long time windows)
-  - **RC1, RC2**: Mixed random and clustered distribution (short/long time windows)
-
-For each Solomon instance three RCSPP instances are generated based on the "neighborhood size". The name convention N*X*, where *X* ∈ {8, 16, 24}, denotes the maximum size of a customer's neighborhood. The folders `ng8`, `ng16` and `ng24` hold them.
-
-### Neighborhood construction
-
-- Neighbourhoods are dynamically grown up to the specified maximum size during the column generation process.
-- At each iteration, neighbourhoods of vertices are adjusted to remove cycles, maintaining the maximum allowed size.
-- When an optimal (zero-cost) path is found in the subproblem, the column generation has reached a valid lower bound and neighbourhoods get trimmed to just those vertices on the currently optimal path.
-- This grow-and-trim process repeats until either:
-   - The maximum neighborhood size is reached, or
-   - No negative-cost path can be found (the current neighbourhoods are considered high quality).
-
-All published instances are captured after the trimming process, within a time limit of 3600 seconds for solving the root node.
+Each Solomon instance gives three files, where a vertex's ng set has at most 8, 16 or 24 other vertices. The ng sets grow during the column generation to remove cycles, up to the maximum size. Each time a valid lower bound is reached, they are trimmed to the current solution's path and grow again. A file is the last pricing problem solved when the column generation converged, or at 3600 seconds.
 
 ### Format (`.graph`)
 
-Each `.graph` file is in a DIMACS like format and contains the following sections:
+DIMACS-like, one record per line:
 
-1. **Header (p)**: Problem instance name, number of vertices, number of edges, and neighborhood size (8, 16 or 24).
-2. **Vertices (v)**: Each vertex is defined with attributes `(id, a, b, d, Q)` where:
-   - `id`: Vertex ID
-   - `a`: Time window start
-   - `b`: Time window end
-   - `d`: Demand
-   - `Q`: Capacity
-3. **Edges (e)**: Each edge specifies `(id, source, target, cost, time)` where:
-   - `id`: Edge ID
-   - `source`: Source vertex ID
-   - `target`: Target vertex ID
-   - `cost`: Edge cost
-   - `time`: Travel time
-4. **Neighbors (n)** (optional): For each vertex, a list of allowed subsequent vertices in the neighborhood. The maximum neighborhood size matches the instance type (8, 16, or 24).
-5. **Comments (c)**: Comments are ignored.
+| Line | Fields |
+|---|---|
+| `p` | name, number of vertices, number of edges, maximum ng size |
+| `v` | ID, time window start, time window end, demand, capacity |
+| `e` | ID, source, target, cost, time |
+| `n` | vertex, then the other vertices of its ng set; no line if there are none |
+| `c` | comment |
 
-IDs start at 0. Vertex 0 is the source and the last vertex the sink, both the depot. An edge is directed, and a path along it takes up the demand of its target.
+IDs start at 0. Vertex 0 is the source and the last vertex the sink, both the depot. Edges are directed.
+
+A path costs the sum of its edge costs. Edge times include the service time at the source vertex, and arriving early means waiting. The load is the sum of the demands on the path.
 
 ## spprclib
 
-The 45 instances of Jepsen, Petersen and Spoorendonk (2008): pricing problems of CVRP instances of the A, B, E, G, M and P series, with one capacity. A file is named after its CVRP instance and the number in its `COMMENT` line.
+45 pricing problems from CVRP instances of the A, B, E, G, M and P series, from Jepsen, Petersen and Spoorendonk (2008). A file is named after its CVRP instance and the number in its `COMMENT` line.
 
 ### Format (`.sppcc`)
 
-TSPLIB-like, with the keywords `NAME`, `COMMENT`, `TYPE : SPPCC`, `DIMENSION`, `EDGE_WEIGHT_TYPE : EXPLICIT`, `EDGE_WEIGHT_FORMAT : FULL_MATRIX` and `CAPACITY`, and the sections:
+TSPLIB-like, with a single `CAPACITY` and these sections:
 
 - `EDGE_WEIGHT_SECTION`: the full matrix of arc weights d(i, j).
-- `NODE_WEIGHT_SECTION`: one weight w(i) per node.
-- `DEMAND_SECTION`: lines `id demand`, IDs from 1.
+- `NODE_WEIGHT_SECTION`: a weight w(i) per node.
+- `DEMAND_SECTION`: lines `id demand`.
 
-Node 1 is the depot. The cost of a path is the sum of d(i, j) over its arcs plus the sum of w(i) over the nodes on it, the depot counted once. Its load, the sum of the demands on it, is at most `CAPACITY`.
+IDs start at 1, and node 1 is the depot. A path costs the sum of d(i, j) over its arcs plus the sum of w(i) over its nodes, the depot counted once.
 
 ## roberti
 
-The 31 instances that Roberto Roberti generated for Jepsen, Petersen, Spoorendonk and Pisinger (2014), where they are Set 3: pricing problems from the column generation algorithm of Baldacci, Mingozzi and Roberti (2011) on CVRP instances of the E, F, M and P series, with one capacity. The `a` files (17) were taken in the middle of the column generation and the `b` files (14) near its end.
+31 pricing problems from CVRP instances of the E, F, M and P series, generated by Roberto Roberti with the column generation of Baldacci, Mingozzi and Roberti (2011). They are Set 3 of Jepsen et al. (2014). The 17 `a` files are from the middle of the column generation, the 14 `b` files from near its end.
 
 ### Format (`.vrp`)
 
-TSPLIB's CVRP format, with the keywords `NAME`, `COMMENT`, `TYPE : CVRP`, `DIMENSION`, `VEHICLES`, `CAPACITY` and `EDGE_WEIGHT_TYPE : EUC_2D`, and the sections:
+TSPLIB's CVRP format, with a single `CAPACITY` and these sections:
 
 - `NODE_COORD_SECTION`: lines `id x y`.
 - `DEMAND_SECTION`: lines `id demand`.
 - `DEPOT_SECTION`: the depot's ID, then `-1`.
-- `PROFIT_SECTION`: lines `id profit`, the dual value of the node.
+- `PROFIT_SECTION`: lines `id profit`, the node's dual value.
 
-IDs start at 1. The distance d(i, j) is the Euclidean one rounded to the nearest integer, as TSPLIB defines `EUC_2D`. The cost of a path is the sum of d(i, j) over its arcs minus the sum of the profits of the nodes on it, the depot counted once. Its load is at most `CAPACITY`.
+IDs start at 1. The distance d(i, j) is Euclidean, rounded to the nearest integer (`EUC_2D`). A path costs the sum of d(i, j) over its arcs minus the sum of the profits of its nodes, the depot counted once. Profits have three decimals, so costs times 1000 are integers.
 
-Demands are integers and profits have three decimals, so every cost is a multiple of 0.001: multiplied by 1000, an instance is all integers.
+### Difference from the published optima
 
-Jepsen et al. (2014) also imposed a lower bound on the load, max{min_i d_i, sum_i d_i - (K - 1) Q}, with K the file's `VEHICLES` and Q its `CAPACITY`. This dataset does not: an instance here is the problem as defined above, without that bound, and the optima listed are for it. They equal the optima published there on 15 of the 31 instances and are within 0.001 of them on three more. On the other 13, of which 11 are `b` files, they are below the published ones, as leaving out the bound allows.
+Jepsen et al. (2014) also impose a lower bound on the load; this dataset does not. The optima here are therefore lower than theirs on 13 of the 31 instances, and equal to within 0.001 on the other 18.

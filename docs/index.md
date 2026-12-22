@@ -43,5 +43,4 @@ profit, and the loop is the optimal elementary path, of cost −3.788.
 sets
 optima
 paths
-tables
 ```

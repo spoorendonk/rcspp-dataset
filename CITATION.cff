@@ -4,7 +4,7 @@ type: dataset
 title: "Resource Constrained Shortest Path Problem Instances"
 abstract: >-
   Instances of the Resource Constrained Shortest Path Problem (RCSPP), with reference optima.
-  Three sets so far, all pricing problems from column generation for vehicle routing, as
+  Three sets, all pricing problems from column generation for vehicle routing, as
   plain text files: rcspp, 168 instances with time windows, capacity and ng-neighbourhoods,
   the root-node pricing problems of the 56 Solomon VRPTW instances at neighbourhood sizes 8,
   16 and 24 (.graph); spprclib, 45 capacity-constrained CVRP pricing problems (.sppcc); and

@@ -14,8 +14,8 @@ on:
     # Release tags. GitHub does not apply the path filter below to tag pushes.
     tags: ["v[0-9]*"]
     # What the site is built from: the pages, the README they include, the
-    # tables and paths docs/conf.py generates the tables page from (and the
-    # instance files it counts), pyproject.toml (the docs group) and this file.
+    # tables and paths docs/conf.py generates the optima page's tables from (and
+    # the instance files it counts), pyproject.toml (the docs group) and this file.
     paths:
       - "docs/**"
       - "README.md"

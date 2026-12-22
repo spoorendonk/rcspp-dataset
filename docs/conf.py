@@ -4,9 +4,9 @@ Build it from the repository root (see dev/development.md):
 
     uv run --only-group docs sphinx-build -W -b html docs build/docs/html
 
-The landing page includes the README; the tables page is generated here, at
-every build, from the sets' optimal*.csv files and solutions/ folders, so that
-the site cannot disagree with them.
+The landing page includes the README; the tables of the reference optima page are
+generated here, at every build, from the sets' optimal*.csv files and solutions/
+folders, so that the site cannot disagree with them.
 """
 
 import html
@@ -58,8 +58,7 @@ version = release
 
 extensions = ["myst_parser", "sphinxext.opengraph"]
 myst_heading_anchors = 3
-# Curly quotes and ellipses, but no dashes: the tables' comments name command
-# options (--elementary, --ng 16) outside code.
+# Curly quotes and ellipses, but no dashes: a -- is a command option.
 smartquotes_action = "qe"
 
 html_theme = "furo"
@@ -194,9 +193,11 @@ def _describe_landing_page(
     context["metatags"] += f'<meta name="description" content="{html.escape(SUMMARY)}" />\n'
 
 
-# --- The tables page ---------------------------------------------------------
+# --- The tables of the reference optima page ---------------------------------
 
-TABLES_DOC = "tables"
+TABLES_DOC = "optima"
+# Where the tables link their .csv and .sol files: the site shows the head of main.
+FILES_URL = f"{GITHUB_URL}/blob/main"
 NO_VALUE = "—"
 
 
@@ -205,28 +206,20 @@ def _natural(name: str) -> list[Any]:
     return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", name)]
 
 
-def _escape(text: str) -> str:
-    """Markdown text that shows `text` as it is."""
-    return re.sub(r"([\\`*_\[\]<>|{}$~#!])", r"\\\1", text)
-
-
-def _read_table(path: Path) -> tuple[str, dict[str, str]]:
-    """The comment of an optimal*.csv, and its values as written, by instance."""
-    comment, values = [], {}
+def _read_table(path: Path) -> dict[str, str]:
+    """The values of an optimal*.csv as written, by instance."""
+    values: dict[str, str] = {}
     lines = path.read_text().splitlines()
     rows = [line for line in lines if line.strip() and not line.startswith("#")]
     if not rows or rows[0].strip() != "instance,optimal":
         raise RuntimeError(f"{path}: the first row after the comments is not 'instance,optimal'")
-    for line in lines:
-        if line.startswith("#"):
-            comment.append(line[1:].strip())
     for row in rows[1:]:
         fields = row.strip().split(",")
         if len(fields) != 2 or fields[0] in values:
             raise RuntimeError(f"{path}: cannot read the row '{row}'")
         float(fields[1])  # a value, or the build fails
         values[fields[0]] = fields[1]
-    return " ".join(comment), values
+    return values
 
 
 def _levels(set_dir: Path) -> list[tuple[str, Path]]:
@@ -245,13 +238,13 @@ def _levels(set_dir: Path) -> list[tuple[str, Path]]:
     return [("elementary", set_dir / "optimal.csv"), *sorted(ng, key=lambda lv: _natural(lv[0]))]
 
 
-def _check_solutions(name: str, solutions: Path, levels: list[tuple[str, str, dict[str, str]]]) -> None:
+def _check_solutions(name: str, solutions: Path, levels: list[tuple[str, dict[str, str]]]) -> None:
     """Fail on a .sol file the page would not show, as beside no listed value.
 
     So a path cannot go unseen: a file under a name the page does not look
     for, or at a level or instance it does not list, stops the build.
     """
-    shown = {f"{inst}.{lv}.sol" for lv, _, values in levels for inst in values}
+    shown = {f"{inst}.{lv}.sol" for lv, values in levels for inst in values}
     if not solutions.exists():
         return
     # Dotfiles (.DS_Store, editor swap files) are a local tree's, never committed.
@@ -282,7 +275,7 @@ def _check_solution_places() -> None:
 
 
 def tables_markdown() -> str:
-    """The generated part of the tables page, in MyST Markdown."""
+    """The generated part of the reference optima page, in MyST Markdown."""
     _check_solution_places()
     found = {p.parent.relative_to(ROOT).as_posix() for p in ROOT.glob("*/**/optimal*.csv")}
     found = {f for f in found if not f.startswith(("docs/", "build/", ".venv/"))}
@@ -290,53 +283,53 @@ def tables_markdown() -> str:
     if found != listed:
         raise RuntimeError(f"docs/conf.py SETS {sorted(listed)} but tables in {sorted(found)}")
 
-    summary = ["| Set | Level | Instances | Values | Paths | Values with no path |"]
-    summary.append("|---|---|---:|---:|---:|---|")
+    tables = {
+        name: [(lv, path.name, _read_table(path)) for lv, path in _levels(ROOT / name)]
+        for name, _ in SETS
+    }
+    columns = sorted({lv for levels in tables.values() for lv, _, _ in levels}, key=_natural)
+    summary = ["| Set | Instances |" + "".join(f" {_level_title(lv)} |" for lv in columns)]
+    summary.append("|---|---:|" + "---:|" * len(columns))
     sections = []
     for name, ext in SETS:
-        set_dir = ROOT / name
-        instances = sorted((p.stem for p in set_dir.glob(f"*{ext}")), key=_natural)
-        levels = [(lv, *_read_table(path)) for lv, path in _levels(set_dir)]
-        solutions = set_dir / "solutions"
-        _check_solutions(name, solutions, levels)
+        instances = sorted((p.stem for p in (ROOT / name).glob(f"*{ext}")), key=_natural)
+        levels = tables[name]
+        solutions = ROOT / name / "solutions"
+        _check_solutions(name, solutions, [(lv, values) for lv, _, values in levels])
+        for _, table, values in levels:
+            if unknown := sorted(set(values) - set(instances), key=_natural):
+                raise RuntimeError(f"{name}/{table}: values for instances with no file: {unknown}")
 
-        head = "| Instance |" + "".join(f" {_level_title(lv)} | path |" for lv, _, _ in levels)
+        counts = {lv: str(len(values)) for lv, _, values in levels}
+        summary.append(
+            f"| [{name}](#{name.replace('/', '')}) | {len(instances)} |"
+            + "".join(f" {counts.get(lv, '')} |" for lv in columns)
+        )
+
+        head = "| Instance |" + "".join(
+            f" [{_level_title(lv)}]({FILES_URL}/{name}/{table}) | path |" for lv, table, _ in levels
+        )
         rows = [head, "|---|" + "---:|---|" * len(levels)]
         for inst in instances:
             cells = [f"`{inst}`"]
             for lv, _, values in levels:
-                value = values.get(inst)
-                if value is None:
-                    cells += [NO_VALUE, ""]
-                else:
-                    has_path = (solutions / f"{inst}.{lv}.sol").is_file()
-                    cells += [value, "yes" if has_path else "**no**"]
+                file = f"{inst}.{lv}.sol"
+                has_path = (solutions / file).is_file()
+                value = values.get(inst, NO_VALUE)
+                # spprclib's costs are integers; its ng tables write them with .000.
+                cells.append(value.removesuffix(".000") if name == "spprclib" else value)
+                cells.append(f"[.sol]({FILES_URL}/{name}/solutions/{file})" if has_path else "")
             rows.append("| " + " | ".join(cells) + " |")
+        sections.append(f"## {name}\n\n" + "\n".join(rows))
 
-        sources = []
-        for lv, comment, values in levels:
-            unknown = sorted(set(values) - set(instances), key=_natural)
-            if unknown:
-                raise RuntimeError(f"{name}: values for instances with no file: {unknown}")
-            table = "optimal.csv" if lv == "elementary" else f"optimal-{lv}.csv"
-            sources.append(f"- **`{table}`**: {_escape(comment)}")
-            paths = [i for i in values if (solutions / f"{i}.{lv}.sol").is_file()]
-            missing = sorted(set(values) - set(paths), key=_natural)
-            summary.append(
-                f"| [{name}](#{name.replace('/', '')}) | {_level_title(lv)} | {len(instances)}"
-                f" | {len(values)} | {len(paths)}"
-                f" | {', '.join(f'`{i}`' for i in missing)} |"
-            )
-
-        sections.append(
-            f"## {name}\n\n"
-            f"{len(instances)} instances, `{name}/*{ext}`.\n\n"
-            + "\n".join(rows)
-            + "\n\nWhere the values come from, in the tables' own words:\n\n"
-            + "\n".join(sources)
-        )
-
-    return "\n\n## Summary\n\n" + "\n".join(summary) + "\n\n" + "\n\n".join(sections) + "\n"
+    return (
+        "\n## Values\n\nThe number of instances with a value:\n\n"
+        + "\n".join(summary)
+        + "\n\nColumn titles link the `.csv` files and *.sol* the [optimal paths](paths.md)."
+        + f" {NO_VALUE} is no value; an empty path cell is a value with no stored path.\n\n"
+        + "\n\n".join(sections)
+        + "\n"
+    )
 
 
 def _append_tables(app: Any, docname: str, source: list[str]) -> None:
@@ -345,7 +338,7 @@ def _append_tables(app: Any, docname: str, source: list[str]) -> None:
 
 
 def _always_read_tables(app: Any, env: Any, added: Any, changed: Any, removed: Any) -> list[str]:
-    """Read the tables page at every build: its sources are not under docs/."""
+    """Read the page at every build: its tables' sources are not under docs/."""
     return [TABLES_DOC]
 
 

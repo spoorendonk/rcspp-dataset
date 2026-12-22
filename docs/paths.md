@@ -1,16 +1,15 @@
 # Optimal paths
 
-Beside a reference value there can be a path that reaches it, for debugging. When a solver misses a value, running the stored path through the solver's own feasibility and cost code tells a resource, ng-set or cost bug (the path is rejected or costed differently) from a dominance or search bug (it is accepted but never found). A path shows that the value is reached, not that nothing is cheaper: optimality rests on the source named in the table's header.
+Each reference value has a stored path that reaches it, to debug a solver against. Run the path through your solver's own feasibility and cost code:
+
+- **rejected, or costed differently**: a resource, ng-set or cost bug.
+- **accepted, but never found**: a dominance or search bug.
+
+One value has no path: the elementary optimum of G-n262-k25-316 (spprclib). Where several paths are optimal, one is stored.
 
 ## Format (`.sol`)
 
-One plain-text file per instance and level, `<set>/solutions/<instance>.<level>.sol`, where the level is `elementary` (the value in `optimal.csv`) or `ng<k>` (the value in `optimal-ng<k>.csv`):
-
-```text
-rcspp/ng24/solutions/C204.elementary.sol
-spprclib/solutions/B-n45-k6-54.ng8.sol
-roberti/solutions/F-n45-k4_a.elementary.sol
-```
+`<set>/solutions/<instance>.<level>.sol`, where the level is `elementary` or `ng<k>`. For example, `rcspp/ng24/solutions/C204.elementary.sol`:
 
 ```text
 # instance: C204
@@ -21,42 +20,28 @@ cost -154.001
 path 0 93 89 7 98 94 92 3 4 91 90 86 88 84 82 85 76 71 70 73 79 80 49 65 68 41 48 101
 ```
 
-- `# instance`, `# set` and `# level` repeat what the file's place says, and `# source` names the tool, version, commit and options that found the path. Other lines that start with `#` are comments.
-- `cost` is the path's cost, with three decimals.
-- `path` lists the vertices from source to sink, numbered as the instance file numbers them:
-  - **rcspp**: from 0, as the `v` lines. A path starts at 0 and ends at the last vertex.
-  - **spprclib**: from 1, as `DEMAND_SECTION`. A path starts and ends at node 1, the depot: `path 1 … 1`.
-  - **roberti**: from 1, as `NODE_COORD_SECTION`. A path starts and ends at the depot of `DEPOT_SECTION` (node 1 in all 31 files).
+- The four header lines are required, and the first three must match the file's folder and name; other `#` lines are comments.
+- `cost` has three decimals.
+- `path` runs from source to sink in the instance file's own IDs: from 0 to the last vertex for rcspp, from depot 1 back to depot 1 for spprclib and roberti.
 
-  The closing depot is the depot counted once: it adds no weight, profit or demand, and it is no repeat for elementarity or ng-feasibility.
+## Checking paths
 
-A file holds any one optimal path; ties are not listed. There is a file only beside a value listed in a table, and every listed value has one, whatever its sign, except this:
-
-- **spprclib, elementary**: G-n262-k25-316.
-
-Where the path of one level is also optimal at another, its file can be repeated there; the `# source` line then says so.
-
-A path is ng-feasible with the ng sets N(v) when it never enters a vertex in its memory: the memory is empty at the source and becomes (M ∩ N(j)) ∪ {j} on entering j. For rcspp, N(v) is v and the vertices of its `n` line; for spprclib and roberti, the sets of [Reference optima](optima.md).
-
-## Checking a path
-
-`tools/check_solution.py` checks `.sol` files with the Python standard library only, independent of every solver:
+`tools/check_solution.py` needs only the Python standard library:
 
 ```bash
-python3 -I tools/check_solution.py --all                 # every .sol file in the repository, and that every value has one
+# every path in the repository, and that no path is missing
+python3 -I tools/check_solution.py --all
+# one file
 python3 -I tools/check_solution.py spprclib/solutions/B-n45-k6-54.ng8.sol
-python3 -I tools/check_solution.py --all --from DIR      # .sol files under DIR, laid out as here
-python3 -I tools/test_check_solution.py                  # the checker's own tests
-```
-
-It reads the instance file and checks that the path starts and ends as above and visits at least one customer, that every arc exists, that the resource limits hold (on rcspp, the time windows, with the time at j max(t_i + time(i, j), a_j) ≤ b_j, and on every set the capacity), and that the path is elementary or ng-feasible as its level says. It recomputes the cost from the set's definition, and checks that it is within 0.0005 of the file's `cost` and of the table's value. `--all` is the repository's test: every `.sol` file in it passes, and every listed value has one, except those the checker lists as `WITHOUT_PATH`, the exceptions above.
-
-## Checking your own solver's paths
-
-Write your solver's optimal paths as `.sol` files under a folder of your own, laid out as here (`<set>/solutions/<instance>.<level>.sol`, with the header lines above), and check them all against this repository's instances and tables:
-
-```bash
+# your own solver's paths, in a folder laid out as here (single files need --from too)
 python3 -I tools/check_solution.py --all --from my-paths
 ```
 
-`my-paths/spprclib/solutions/B-n45-k6-54.ng8.sol` is then checked as `spprclib/solutions/B-n45-k6-54.ng8.sol` would be. A file passes when it reads as the format says, its path is feasible at its level and it costs the table's value. Otherwise the message says what failed: the file cannot be read, the path breaks a rule, its cost is not what the file says, or it is feasible but its cost is not the reference value. A path costlier than the value is not optimal; one cheaper than it, at a level whose value is listed, contradicts the table, so please open an issue with the file. A level that has no value has nothing to compare with, and a file for it fails too. With `--from`, only the files that are there are checked: a value without a file, as where your solver finds no path of negative cost, is no failure.
+It checks that the path:
+
+- runs from source to sink along existing arcs and visits at least one customer;
+- respects the capacity and, for rcspp, the time windows (waiting is allowed);
+- is elementary or [ng-feasible](optima.md#ng-sets), as its level says;
+- costs what the file and the reference table say, within 0.0005.
+
+With `--from`, a missing file is no failure, but a file at a level with no reference value is. If a path's only failure is that it is cheaper than the table's value, please [open an issue](https://github.com/spoorendonk/rcspp-dataset/issues).
